@@ -1058,17 +1058,14 @@
     <Compile Include="Areas\CheckPrint\Controllers\BanksController.cs" />
     <Compile Include="Areas\CheckPrint\Controllers\PrintController.cs" />
     <Compile Include="Areas\CheckPrint\Controllers\ReportController.cs" />
-    <Compile Include="Areas\ProjectManagement\Controllers\ActualWorkController.cs" />
     <Compile Include="Areas\ProjectManagement\Controllers\BillingMilestoneController.cs" />
     <Compile Include="Areas\ProjectManagement\Controllers\CostBaselineController.cs" />
     <Compile Include="Areas\ProjectManagement\Controllers\IssueLogController.cs" />
     <Compile Include="Areas\ProjectManagement\Controllers\MeasurementBookController.cs" />
-    <Compile Include="Areas\ProjectManagement\Controllers\MonthlyPlanController.cs" />
     <Compile Include="Areas\ProjectManagement\Controllers\PaymentCertificateController.cs" />
     <Compile Include="Areas\ProjectManagement\Controllers\PaymentController.cs" />
     <Compile Include="Areas\ProjectManagement\Controllers\PaymentDetailController.cs" />
     <Compile Include="Areas\ProjectManagement\Controllers\PaymentScheduleController.cs" />
-    <Compile Include="Areas\ProjectManagement\Controllers\ProgressUpdateController.cs" />
     <Compile Include="Areas\ProjectManagement\Controllers\ProjectAgreementController.cs" />
     <Compile Include="Areas\ProjectManagement\Controllers\ProjectCharterController.cs" />
     <Compile Include="Areas\ProjectManagement\Controllers\ProjectClosureController.cs" />
@@ -1087,6 +1084,7 @@
     <Compile Include="Areas\ProjectManagement\Controllers\Setup\ProjectSetupController.cs" />
     <Compile Include="Areas\ProjectManagement\Controllers\TaskAssignmentController.cs" />
     <Compile Include="Areas\ProjectManagement\Controllers\WbsElementController.cs" />
+    <Compile Include="Areas\ProjectManagement\Controllers\WbsExecutionController.cs" />
     <Compile Include="Areas\ProjectManagement\Controllers\WbsEstimateController.cs" />
     <Compile Include="Areas\ProjectManagement\Models\Column.cs" />
     <Compile Include="Areas\ProjectManagement\Models\GanttViewModels.cs" />
@@ -1903,10 +1901,8 @@
     <Content Include="Areas\ProjectManagement\Views\ResourceRequest\Index.cshtml" />
     <Content Include="Areas\ProjectManagement\Views\PaymentCertificate\EditorTemplates\PaymentCertificateEditor.cshtml" />
     <Content Include="Areas\ProjectManagement\Views\CostBaseline\Index.cshtml" />
-    <Content Include="Areas\ProjectManagement\Views\ProgressUpdate\Index.cshtml" />
-    <Content Include="Areas\ProjectManagement\Views\ProgressUpdate\EditorTemplates\ProgressUpdateTemplate.cshtml" />
-    <Content Include="Areas\ProjectManagement\Views\ActualWork\EditorTemplates\ActualWorkTemplate.cshtml" />
-    <Content Include="Areas\ProjectManagement\Views\ActualWork\Index.cshtml" />
+    <Content Include="Areas\ProjectManagement\Views\WbsExecution\Index.cshtml" />
+    <Content Include="Areas\ProjectManagement\Views\WbsExecution\EditorTemplates\WbsProgressEntryTemplate.cshtml" />
     <None Include="Areas\ProjectManagement\Views\ProjectCharter\EditorTemplates\ProjectCharterEditor.cshtml" />
     <Content Include="Areas\ProjectManagement\Views\ProjectCharter\EditorTemplates\ProjectTeamMemberEditor.cshtml" />
     <Content Include="Areas\ProjectManagement\Views\ProjectDocument\EditorTemplates\ProjectDocumentEditor.cshtml" />
@@ -1936,8 +1932,6 @@
     <Content Include="Areas\ProjectManagement\Views\IssueLog\Index.cshtml" />
     <Content Include="Areas\ProjectManagement\Views\MeasurementBook\EditorTemplates\MeasurementBookTemplate.cshtml" />
     <Content Include="Areas\ProjectManagement\Views\MeasurementBook\Index.cshtml" />
-    <Content Include="Areas\ProjectManagement\Views\MonthlyPlan\EditorTemplates\MonthlyPlanTemplate.cshtml" />
-    <Content Include="Areas\ProjectManagement\Views\MonthlyPlan\Index.cshtml" />
     <Content Include="Areas\ProjectManagement\Views\ProjectClosure\EditorTemplates\ProjectClosureTemplate.cshtml" />
     <Content Include="Areas\ProjectManagement\Views\ProjectClosure\Index.cshtml" />
     <Content Include="Areas\ProjectManagement\Views\Retention\EditorTemplates\RetentionTemplate.cshtml" />

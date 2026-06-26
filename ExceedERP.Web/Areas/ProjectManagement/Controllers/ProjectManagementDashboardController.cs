@@ -1,4 +1,5 @@
-﻿using ExceedERP.Core.Domain.ProjectManagement;
+﻿using ExceedERP.ApplicationServices.ProjectManagement.Execution;
+using ExceedERP.Core.Domain.ProjectManagement;
 using ExceedERP.DataAccess.Context;
 using ExceedERP.Web.Areas.ProjectManagement.Models;
 using System;
@@ -13,6 +14,7 @@ namespace ExceedERP.Web.Areas.ProjectManagement.Controllers
     {
         // GET: ProjectManagement/Dashboard
         private ProjectDbContext db = new ProjectDbContext();
+        private readonly IWbsProgressService _progress = new WbsProgressService();
 
         public ActionResult Index()
         {
@@ -59,8 +61,9 @@ namespace ExceedERP.Web.Areas.ProjectManagement.Controllers
             {
                 Column projectinfo = new Column();
                 labelList.Add(project.ProjectName);
-                var projectAvg = db.TaskAssignments.Where(q => q.ProjectInfoId.Equals(project.ProjectInfoId))
-                       .Select(x => x.Percent).DefaultIfEmpty().Average();
+                // Progress now comes from WBS execution (auto-derived from measurements),
+                // not from manually-entered task percentages.
+                var projectAvg = _progress.GetProjectPercentComplete(project.ProjectInfoId);
                 dataList.Add(projectAvg);
 
 

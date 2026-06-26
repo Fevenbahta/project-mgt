@@ -1,0 +1,135 @@
+@model ExceedERP.Web.Areas.ProjectManagement.Controllers.WbsProgressEntryViewModel
+
+<div style="padding:10px 15px">
+    @Html.HiddenFor(m => m.WbsProgressEntryId)
+    @Html.HiddenFor(m => m.Unit)
+    @Html.HiddenFor(m => m.Rate)
+    @Html.HiddenFor(m => m.AttachmentPath)
+
+    @* Row 1: WBS Activity (single selector — the source of truth) *@
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="form-group">
+                <div class="k-label">WBS Activity <span style="color:red">*</span></div>
+                <div>
+                    @(Html.Kendo().DropDownListFor(m => m.WbsElementId)
+                        .OptionLabel("-- Select WBS Activity --")
+                        .DataTextField("Display")
+                        .DataValueField("WbsElementId")
+                        .DataSource(d => d.Read(r =>
+                            r.Action("GetWbsByProject", "ProjectManagementDataProvider", new { Area = "ProjectManagement" })
+                             .Data("getExEditorWbsFilter")).ServerFiltering(true))
+                        .Filter(FilterType.Contains)
+                        .ValuePrimitive(true)
+                        .Events(e => e.Change("onExEditorWbsChanged"))
+                        .HtmlAttributes(new { style = "width:100%" }))
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* Row 2: Planned context (read-only, auto-filled from estimate) *@
+    <div class="row">
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">Target Qty</div>
+                <div><input id="exTargetQty" class="k-textbox" style="width:100%" readonly /></div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">Already Done</div>
+                <div><input id="exCompletedSoFar" class="k-textbox" style="width:100%" readonly /></div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">Progress</div>
+                <div><input id="exPctSoFar" class="k-textbox" style="width:100%" readonly /></div>
+            </div>
+        </div>
+    </div>
+
+    @* Row 3: Date + Completed Quantity today *@
+    <div class="row">
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.EntryDate)</div>
+                <div>@(Html.Kendo().DatePickerFor(m => m.EntryDate).Format("yyyy-MM-dd").HtmlAttributes(new { style = "width:100%" }))</div>
+            </div>
+        </div>
+        <div class="col-sm-5">
+            <div class="form-group">
+                <div class="k-label">Completed Quantity <span style="color:red">*</span></div>
+                <div>@(Html.Kendo().NumericTextBoxFor(m => m.CompletedQuantity).Format("n2").Min(0).HtmlAttributes(new { style = "width:100%" }))</div>
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div class="form-group">
+                <div class="k-label">Unit</div>
+                <div><input id="exUnitDisplay" class="k-textbox" style="width:100%" readonly /></div>
+            </div>
+        </div>
+    </div>
+
+    @* Row 4: Remarks *@
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.Remarks)</div>
+                <div>@Html.TextAreaFor(m => m.Remarks, new { rows = 2, @class = "k-textbox", style = "width:100%" })</div>
+            </div>
+        </div>
+    </div>
+
+    @* Row 5: Attachment *@
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="form-group">
+                <div class="k-label">Attachment</div>
+                <div>
+                    @(Html.Kendo().Upload()
+                        .Name("exAttachment")
+                        .Multiple(false)
+                        .Async(a => a
+                            .Save("UploadAttachment", "WbsExecution", new { Area = "ProjectManagement" })
+                            .AutoUpload(true))
+                        .Events(e => e.Success("onExUploadSuccess")))
+                    <small class="text-muted" id="exAttachmentName"></small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    // WBS dropdown is filtered to the currently-selected project on the Index page.
+    function getExEditorWbsFilter() {
+        var dd = $("#exProjectFilter").data("kendoDropDownList");
+        return { projectInfoId: dd ? (dd.value() || 0) : 0 };
+    }
+
+    // When the WBS activity changes, pull its planned context (target qty, unit, rate,
+    // progress so far) so nothing is keyed twice.
+    function onExEditorWbsChanged() {
+        var ddl = $("#WbsElementId").data("kendoDropDownList");
+        if (!ddl || !ddl.value()) return;
+        $.getJSON("@Url.Action("GetWbsExecutionContext", "ProjectManagementDataProvider", new { Area = "ProjectManagement" })",
+            { wbsElementId: ddl.value() },
+            function (d) {
+                $("#exTargetQty").val(kendo.toString(d.targetQuantity, "n2") + " " + (d.unit || ""));
+                $("#exCompletedSoFar").val(kendo.toString(d.completedQuantity, "n2") + " " + (d.unit || ""));
+                $("#exPctSoFar").val(kendo.toString(d.percentComplete, "n0") + " %");
+                $("#exUnitDisplay").val(d.unit || "");
+                $("#Unit").val(d.unit || "");
+                $("#Rate").val(d.rate || 0);
+            });
+    }
+
+    function onExUploadSuccess(e) {
+        if (e.operation === "upload" && e.response && e.response.path) {
+            $("#AttachmentPath").val(e.response.path);
+            $("#exAttachmentName").text("Uploaded");
+        }
+    }
+</script>

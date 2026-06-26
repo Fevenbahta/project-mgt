@@ -49,6 +49,8 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="ProjectManagement\Execution\IWbsProgressService.cs" />
+    <Compile Include="ProjectManagement\Execution\WbsProgressService.cs" />
     <Compile Include="ProjectManagement\Setup\IProjectSetupService.cs" />
     <Compile Include="ProjectManagement\Setup\ProjectSetupService.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

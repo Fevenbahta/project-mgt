@@ -2,6 +2,7 @@ using ExceedERP.Core.Domain.Common;
 using System;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ExceedERP.Core.Domain.ProjectManagement
 {
@@ -37,6 +38,32 @@ namespace ExceedERP.Core.Domain.ProjectManagement
 
         [DisplayName("Status")]
         public WbsElementStatus Status { get; set; }
+
+        // ── Derived execution figures (NOT stored) ───────────────────────────
+        // Populated on read by WbsProgressService from planned WbsEstimate quantities
+        // and recorded WbsProgressEntry quantities. Kept off the table so progress is
+        // always live and never needs a manual percentage or a migration.
+
+        [NotMapped]
+        [DisplayName("Target Qty")]
+        public decimal TargetQuantity { get; set; }
+
+        [NotMapped]
+        [DisplayName("Completed Qty")]
+        public decimal CompletedQuantity { get; set; }
+
+        [NotMapped]
+        [DisplayName("Progress %")]
+        public decimal ProgressPercent { get; set; }
+
+        [NotMapped]
+        [DisplayName("Earned Amount")]
+        public decimal EarnedAmount { get; set; }
+
+        // Auto status: 0% = NotStarted, 1–99% = InProgress, 100% = Completed.
+        [NotMapped]
+        [DisplayName("Execution Status")]
+        public ExecutionStatus ProgressStatus { get; set; }
     }
 
     // Req 2.2 - Define quantities & rates

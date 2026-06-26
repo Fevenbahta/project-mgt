@@ -14,7 +14,10 @@
                 columns.Bound(c => c.WbsName).ClientTemplate("#= formatWbsName(data) #").Width(220);
                 columns.Bound(c => c.Unit).Width(80);
                 columns.Bound(c => c.SequenceNo).Width(90);
-                columns.Bound(c => c.Status).Width(100);
+                columns.Bound(c => c.TargetQuantity).Title("Target Qty").Format("{0:n2}").Width(100);
+                columns.Bound(c => c.CompletedQuantity).Title("Done Qty").Format("{0:n2}").Width(100);
+                columns.Bound(c => c.ProgressPercent).Title("Progress").ClientTemplate("#= kendo.toString(ProgressPercent, 'n2') #%").Width(100);
+                columns.Bound(c => c.ProgressStatus).Title("Exec. Status").Width(110);
                 columns.Bound(c => c.Description).Width(180);
                 columns.Command(command => { command.Edit(); command.Destroy(); }).Width(200);
             })
@@ -50,6 +53,11 @@
                     model.Id(p => p.WbsElementId);
                     model.Field(p => p.ProjectInfoId).DefaultValue(0);
                     model.Field(p => p.Level).Editable(false);
+                    model.Field(p => p.TargetQuantity).Editable(false);
+                    model.Field(p => p.CompletedQuantity).Editable(false);
+                    model.Field(p => p.ProgressPercent).Editable(false);
+                    model.Field(p => p.EarnedAmount).Editable(false);
+                    model.Field(p => p.ProgressStatus).Editable(false);
                 })
                 .Read(read => read.Action("WbsElement_Read", "WbsElement").Data("sendForgery"))
                 .Create(create => create.Action("WbsElement_Create", "WbsElement").Data("sendForgery"))

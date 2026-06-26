@@ -1,0 +1,152 @@
+@using System.Collections
+@using ExceedERP.Core.Domain.ProjectManagement
+@using ExceedERP.Web.Areas.ProjectManagement.Controllers
+
+@{
+    Html.RenderPartial("~/Views/Shared/_PMContextNav.cshtml", new ViewDataDictionary { { "ActiveSection", "control" }, { "ActivePage", "WbsExecution" } });
+}
+
+<h4><i class="fa fa-tasks"></i> WBS Execution</h4>
+<p class="text-muted" style="margin-bottom:10px">
+    Pick a project, open a WBS activity and enter today's completed quantity, remarks and attachment.
+    Progress %, status and earned value are calculated automatically from your entries — nothing is typed twice.
+</p>
+
+@* ── Project filter ── *@
+<div class="row" style="margin-bottom:12px">
+    <div class="col-sm-4">
+        <label class="k-label">Project</label>
+        @(Html.Kendo().DropDownList()
+            .Name("exProjectFilter")
+            .OptionLabel("-- Select Project --")
+            .DataTextField("ProjectName")
+            .DataValueField("ProjectInfoId")
+            .BindTo((IEnumerable)ViewData["Projects"])
+            .Events(e => e.Change("onExProjectChange"))
+            .HtmlAttributes(new { style = "width:100%" })
+        )
+    </div>
+</div>
+
+@* ── 1) WBS tree with auto-derived progress (read-only source of truth) ── *@
+<h5 style="margin-top:6px"><i class="fa fa-sitemap"></i> WBS Progress</h5>
+@(Html.Kendo().Grid<WbsElement>()
+    .Name("wbsProgressGrid")
+    .Columns(columns =>
+    {
+        columns.Bound(c => c.WbsCode).Title("Code").Width(110);
+        columns.Bound(c => c.WbsName).Title("Activity").Width(240);
+        columns.Bound(c => c.Unit).Width(70);
+        columns.Bound(c => c.TargetQuantity).Title("Target Qty").Format("{0:n2}").Width(100);
+        columns.Bound(c => c.CompletedQuantity).Title("Done Qty").Format("{0:n2}").Width(100);
+        columns.Bound(c => c.ProgressPercent).Title("Progress").Width(130)
+            .ClientTemplate("<div class='ex-progress'><div class='ex-progress-bar' style='width:#= ProgressPercent #%'></div><span>#= kendo.toString(ProgressPercent,'n0') #%</span></div>");
+        columns.Bound(c => c.ProgressStatus).Title("Status").Width(110).ClientTemplate("#= statusLabel(ProgressStatus) #");
+        columns.Bound(c => c.EarnedAmount).Title("Earned").Format("{0:N2}").Width(120);
+        columns.Command(c => c.Custom("Enter Progress").Click("openEntryForWbs")).Width(140);
+    })
+    .ToolBar(t => t.Excel())
+    .Pageable(p => p.Refresh(true).PageSizes(new[] { 15, 30, 50 }).ButtonCount(5))
+    .Sortable().Filterable().Scrollable(s => s.Height(360))
+    .DataSource(ds => ds
+        .Ajax()
+        .ServerOperation(false)
+        .Model(m => m.Id(p => p.WbsElementId))
+        .Read(r => r.Action("WbsProgress_Read", "WbsExecution").Data("getExProjectId"))
+        .PageSize(15)
+    ))
+
+@* ── 2) Progress entries (the single execution input) ── *@
+<h5 style="margin-top:18px"><i class="fa fa-pencil-square-o"></i> Progress Entries</h5>
+@(Html.Kendo().Grid<WbsProgressEntryViewModel>()
+    .Name("entryGrid")
+    .Columns(columns =>
+    {
+        columns.Bound(c => c.EntryDate).Format("{0:MM/dd/yyyy}").Width(105).Title("Date");
+        columns.Bound(c => c.WbsDisplay).Title("WBS Activity").Width(230);
+        columns.Bound(c => c.CompletedQuantity).Title("Completed Qty").Format("{0:n2}").Width(120);
+        columns.Bound(c => c.Unit).Width(70);
+        columns.Bound(c => c.Rate).Format("{0:N2}").Width(95);
+        columns.Bound(c => c.Amount).Format("{0:N2}").Width(110);
+        columns.Bound(c => c.Remarks).Width(200);
+        columns.Bound(c => c.AttachmentPath).Title("Attachment").Width(110)
+            .ClientTemplate("# if (AttachmentPath) { #<a href='#= AttachmentPath #' target='_blank'><i class='fa fa-paperclip'></i> view</a># } #");
+        columns.Bound(c => c.RecordedBy).Title("By").Width(110);
+        columns.Command(c => { c.Edit(); c.Destroy(); }).Width(160);
+    })
+    .ToolBar(t => { t.Create().Text("Add Progress Entry"); t.Excel(); })
+    .Editable(e => e.Mode(GridEditMode.PopUp)
+        .Window(w => w.Width(640).Title("Progress Entry"))
+        .TemplateName("WbsProgressEntryTemplate"))
+    .Pageable(p => p.Refresh(true).PageSizes(new[] { 15, 30, 50 }).ButtonCount(5))
+    .Sortable().Filterable().Scrollable(s => s.Height(420))
+    .DataSource(ds => ds
+        .Ajax()
+        .ServerOperation(false)
+        .Events(ev => ev.Error("onEntryError").RequestEnd("onEntryRequestEnd"))
+        .Model(m =>
+        {
+            m.Id(p => p.WbsProgressEntryId);
+            m.Field(p => p.WbsDisplay).Editable(false);
+            m.Field(p => p.Amount).Editable(false);
+            m.Field(p => p.RecordedBy).Editable(false);
+            m.Field(p => p.EntryDate).DefaultValue(DateTime.Today);
+        })
+        .Read(r => r.Action("WbsProgressEntry_Read", "WbsExecution").Data("getExProjectId"))
+        .Create(c => c.Action("WbsProgressEntry_Create", "WbsExecution").Data("getExProjectId"))
+        .Update(u => u.Action("WbsProgressEntry_Update", "WbsExecution"))
+        .Destroy(d => d.Action("WbsProgressEntry_Destroy", "WbsExecution"))
+        .Sort(s => s.Add(m => m.EntryDate).Descending())
+        .PageSize(15)
+    ))
+
+<style>
+    .ex-progress { position: relative; background: #eee; border-radius: 3px; height: 18px; width: 100%; }
+    .ex-progress-bar { background: #5cb85c; height: 100%; border-radius: 3px; }
+    .ex-progress span { position: absolute; top: 0; left: 0; right: 0; text-align: center; font-size: 11px; line-height: 18px; color: #222; }
+</style>
+
+<script type="text/javascript">
+    var exStatuses = { 0: "Not Started", 1: "In Progress", 2: "Completed" };
+    function statusLabel(v) { return exStatuses[v] || v; }
+
+    function getExProjectId() {
+        var dd = $("#exProjectFilter").data("kendoDropDownList");
+        var v = dd ? dd.value() : "";
+        return v ? { id: v } : { id: 0 };
+    }
+
+    function onExProjectChange() {
+        $("#wbsProgressGrid").data("kendoGrid").dataSource.read();
+        $("#entryGrid").data("kendoGrid").dataSource.read();
+    }
+
+    // "Enter Progress" on a WBS row → open the entry editor pre-bound to that activity.
+    function openEntryForWbs(e) {
+        e.preventDefault();
+        var row = $(e.currentTarget).closest("tr");
+        var wbs = $("#wbsProgressGrid").data("kendoGrid").dataItem(row);
+        var grid = $("#entryGrid").data("kendoGrid");
+        grid.addRow();
+        // Pre-select the WBS activity in the freshly opened popup editor.
+        window.setTimeout(function () {
+            var ddl = $("#WbsElementId").data("kendoDropDownList");
+            if (ddl) { ddl.value(wbs.WbsElementId); ddl.trigger("change"); }
+        }, 250);
+    }
+
+    function onEntryError(e) {
+        if (e.errors) {
+            var msg = "";
+            $.each(e.errors, function (k, v) { if (v.errors) msg += v.errors.join("\n") + "\n"; });
+            if (msg) { alert(msg); this.cancelChanges(); }
+        }
+    }
+
+    // After any successful change, refresh the WBS progress grid so % / status update live.
+    function onEntryRequestEnd(e) {
+        if (e.type !== "read" && (!e.response || !e.response.Errors)) {
+            $("#wbsProgressGrid").data("kendoGrid").dataSource.read();
+        }
+    }
+</script>

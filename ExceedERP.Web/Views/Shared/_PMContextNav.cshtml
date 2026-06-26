@@ -172,11 +172,6 @@
                     <i class="fa fa-calendar-check-o"></i> Resource Calendar
                 </a>
             </li>
-            <li class="@(activePage=="MonthlyPlan"?"active":"")">
-                <a href="@Url.Action("Index","MonthlyPlan", new{ area="ProjectManagement" })">
-                    <i class="fa fa-calendar-o"></i> Monthly Plans
-                </a>
-            </li>
         </ul>
     }
     @if (activeSection == "control")
@@ -202,16 +197,9 @@
                     <i class="fa fa-cubes"></i> Resource Requests
                 </a>
             </li>
-            <!-- ★★★ ACTUAL WORK ADDED HERE ★★★ -->
-            <li class="@(activePage=="ActualWork"?"active":"")">
-                <a href="@Url.Action("Index","ActualWork", new{ area="ProjectManagement" })">
-                    <i class="fa fa-pencil-square-o"></i> Actual Work
-                </a>
-            </li>
-            <!-- ★★★ PROGRESS UPDATE ADDED HERE ★★★ -->
-            <li class="@(activePage=="ProgressUpdate"?"active":"")">
-                <a href="@Url.Action("Index","ProgressUpdate", new{ area="ProjectManagement" })">
-                    <i class="fa fa-bar-chart"></i> Progress Updates
+            <li class="@(activePage=="WbsExecution"?"active":"")">
+                <a href="@Url.Action("Index","WbsExecution", new{ area="ProjectManagement" })">
+                    <i class="fa fa-tasks"></i> WBS Execution
                 </a>
             </li>
         </ul>

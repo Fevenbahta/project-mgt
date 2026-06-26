@@ -170,59 +170,19 @@ namespace ExceedERP.DataAccess.Context
         }
     }
 
-        class MonthlyPlanEntityTypeConfiguration : EntityTypeConfiguration<MonthlyPlan>
+    // Unified Execution — replaces MonthlyPlan / ActualWork / ProgressUpdate.
+    class WbsProgressEntryEntityTypeConfiguration : EntityTypeConfiguration<WbsProgressEntry>
     {
-        public MonthlyPlanEntityTypeConfiguration()
+        public WbsProgressEntryEntityTypeConfiguration()
         {
-            this.ToTable("MonthlyPlan", "ProjectManagement");
-            this.HasKey(t => t.MonthlyPlanId);
-            // Optional FK to WbsElement — a monthly plan line can be tied to a WBS deliverable
-            this.HasOptional(t => t.WbsElement)
-                .WithMany()
-                .HasForeignKey(t => t.WbsElementId)
-                .WillCascadeOnDelete(false);
-        }
-    }
-
-    class ActualWorkEntityTypeConfiguration : EntityTypeConfiguration<ActualWork>
-    {
-        public ActualWorkEntityTypeConfiguration()
-        {
-            this.ToTable("ActualWork", "ProjectManagement");
-            this.HasKey(t => t.ActualWorkId);
-            this.Property(t => t.Description).HasMaxLength(500);
+            this.ToTable("WbsProgressEntry", "ProjectManagement");
+            this.HasKey(t => t.WbsProgressEntryId);
             this.Property(t => t.Unit).HasMaxLength(50);
+            this.Property(t => t.Remarks).HasMaxLength(1000);
+            this.Property(t => t.AttachmentPath).HasMaxLength(500);
             this.Property(t => t.RecordedBy).HasMaxLength(200);
-            this.Property(t => t.Remarks).HasMaxLength(500);
-            // FK: ActualWork → MonthlyPlan  (many-to-one; plan is the parent)
-            this.HasRequired(t => t.MonthlyPlan)
-                .WithMany()
-                .HasForeignKey(t => t.MonthlyPlanId)
-                .WillCascadeOnDelete(false);
-            // FK: ActualWork → WbsElement  (optional shortcut; usually inherited from the plan)
-            this.HasOptional(t => t.WbsElement)
-                .WithMany()
-                .HasForeignKey(t => t.WbsElementId)
-                .WillCascadeOnDelete(false);
-        }
-    }
-
-    class ProgressUpdateEntityTypeConfiguration : EntityTypeConfiguration<ProgressUpdate>
-    {
-        public ProgressUpdateEntityTypeConfiguration()
-        {
-            this.ToTable("ProgressUpdate", "ProjectManagement");
-            this.HasKey(t => t.ProgressUpdateId);
-            this.Property(t => t.SubmittedBy).HasMaxLength(200);
-            this.Property(t => t.ReviewedBy).HasMaxLength(200);
-            this.Property(t => t.Notes).HasMaxLength(1000);
-            // FK: ProgressUpdate → MonthlyPlan
-            this.HasRequired(t => t.MonthlyPlan)
-                .WithMany()
-                .HasForeignKey(t => t.MonthlyPlanId)
-                .WillCascadeOnDelete(false);
-            // FK: ProgressUpdate → WbsElement (optional)
-            this.HasOptional(t => t.WbsElement)
+            // Required FK straight to the WBS element being executed.
+            this.HasRequired(t => t.WbsElement)
                 .WithMany()
                 .HasForeignKey(t => t.WbsElementId)
                 .WillCascadeOnDelete(false);

@@ -82,12 +82,9 @@ namespace ExceedERP.DataAccess.Context
         public DbSet<RetentionRecord> RetentionRecords { get; set; }
         public DbSet<ProjectClosure> ProjectClosures { get; set; }
 
-        // Monthly plans (Req 4.4)
-        public DbSet<MonthlyPlan> MonthlyPlans { get; set; }
-
-        // Progress Tracking (Req 4.4 / Monitoring & Control)
-        public DbSet<ActualWork>     ActualWorks     { get; set; }
-        public DbSet<ProgressUpdate> ProgressUpdates { get; set; }
+        // Unified Execution — single source of truth for work done (replaces the
+        // former MonthlyPlan / ActualWork / ProgressUpdate trio).
+        public DbSet<WbsProgressEntry> WbsProgressEntries { get; set; }
 
         // Roles & Approval Hierarchy
         public DbSet<ProjectApprovalRequest> ProjectApprovalRequests { get; set; }
@@ -223,15 +220,10 @@ namespace ExceedERP.DataAccess.Context
             );
 
             modelBuilder.Configurations.Add(
-                new MonthlyPlanEntityTypeConfiguration()
-            );
-
-            modelBuilder.Configurations.Add(
                 new MeasurementBookEntityTypeConfiguration()
             );
 
-            modelBuilder.Configurations.Add(new ActualWorkEntityTypeConfiguration());
-            modelBuilder.Configurations.Add(new ProgressUpdateEntityTypeConfiguration());
+            modelBuilder.Configurations.Add(new WbsProgressEntryEntityTypeConfiguration());
 
             modelBuilder.Configurations.Add(
                 new PaymentCertificateEntityTypeConfiguration()

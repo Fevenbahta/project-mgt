@@ -6,6 +6,7 @@ using Kendo.Mvc.Extensions;
 using Kendo.Mvc.UI;
 using ExceedERP.Core.Domain.ProjectManagement;
 using ExceedERP.DataAccess.Context;
+using ExceedERP.ApplicationServices.ProjectManagement.Execution;
 using System.Collections.Generic;
 namespace ExceedERP.Web.Areas.ProjectManagement.Controllers
 {
@@ -13,6 +14,7 @@ namespace ExceedERP.Web.Areas.ProjectManagement.Controllers
     public class WbsElementController : Controller
     {
         private ProjectDbContext db = new ProjectDbContext();
+        private readonly IWbsProgressService _progress = new WbsProgressService();
 
         public ActionResult Index()
         {
@@ -29,7 +31,28 @@ namespace ExceedERP.Web.Areas.ProjectManagement.Controllers
                     ? db.WbsElements.Where(q => q.ProjectInfoId == id)
                     : db.WbsElements;
 
-                var result = wbsElements.ToDataSourceResult(request);
+                var list = wbsElements.ToList();
+
+                // Derive progress/status from recorded measurements (WBS = single source of truth).
+                var derived = list.Select(e => e.ProjectInfoId).Distinct()
+                    .SelectMany(pid => _progress.GetProjectProgress(pid))
+                    .GroupBy(e => e.WbsElementId)
+                    .ToDictionary(g => g.Key, g => g.First());
+
+                foreach (var e in list)
+                {
+                    WbsElement p;
+                    if (derived.TryGetValue(e.WbsElementId, out p))
+                    {
+                        e.TargetQuantity = p.TargetQuantity;
+                        e.CompletedQuantity = p.CompletedQuantity;
+                        e.ProgressPercent = p.ProgressPercent;
+                        e.EarnedAmount = p.EarnedAmount;
+                        e.ProgressStatus = p.ProgressStatus;
+                    }
+                }
+
+                var result = list.AsQueryable().ToDataSourceResult(request);
 
                 // For debugging - use System.Diagnostics.Debug
                 System.Diagnostics.Debug.WriteLine($"Total items: {result.Total}");
