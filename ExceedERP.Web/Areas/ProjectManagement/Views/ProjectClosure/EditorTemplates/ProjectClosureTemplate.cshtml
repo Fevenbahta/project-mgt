@@ -1,0 +1,92 @@
+@model ExceedERP.Core.Domain.ProjectManagement.ProjectClosure
+
+<form id="lineForm" method="post">
+    @Html.HiddenFor(m => m.ProjectClosureId)
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.ProjectInfoId)</div>
+                <div>@(Html.Kendo().DropDownListFor(m => m.ProjectInfoId).OptionLabel("Select..").DataTextField("ProjectName").DataValueField("ProjectInfoId").DataSource(d => d.Read(r => r.Action("GetAllProjectInfos", "ProjectManagementDataProvider", new { Area = "ProjectManagement" }).Data("sendForgery"))).Filter(FilterType.Contains).ValuePrimitive(true))</div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.ClosureDate)</div>
+                <div>@(Html.Kendo().DatePickerFor(m => m.ClosureDate))</div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.FinalInvoiceAmount)</div>
+                <div>@(Html.Kendo().NumericTextBoxFor(m => m.FinalInvoiceAmount).Format("c"))</div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.OutstandingRetention)</div>
+                <div>@(Html.Kendo().NumericTextBoxFor(m => m.OutstandingRetention).Format("c"))</div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.ContractualClosureDate)</div>
+                <div>@(Html.Kendo().DatePickerFor(m => m.ContractualClosureDate))</div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.FinancialClosureDate)</div>
+                <div>@(Html.Kendo().DatePickerFor(m => m.FinancialClosureDate))</div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.Status)</div>
+                <div>@(Html.Kendo().DropDownListFor(m => m.Status).BindTo(Enum.GetValues(typeof(ExceedERP.Core.Domain.ProjectManagement.MeasurementStatus))))</div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.ApprovedBy)</div>
+                <div>@(Html.Kendo().TextBoxFor(m => m.ApprovedBy))</div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.ApprovedDate)</div>
+                <div>@(Html.Kendo().DatePickerFor(m => m.ApprovedDate))</div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-8">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.LessonsLearned)</div>
+                <div>@Html.TextAreaFor(m => m.LessonsLearned, new { rows = 3, @class = "k-textbox", style = "width:100%" })</div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-8">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.ClosureReport)</div>
+                <div>@Html.TextAreaFor(m => m.ClosureReport, new { rows = 3, @class = "k-textbox", style = "width:100%" })</div>
+            </div>
+        </div>
+    </div>
+</form>

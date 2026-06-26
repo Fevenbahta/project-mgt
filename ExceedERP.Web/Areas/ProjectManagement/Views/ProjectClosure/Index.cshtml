@@ -1,0 +1,36 @@
+@using System.Collections
+
+@{ Html.RenderPartial("~/Views/Shared/_PMContextNav.cshtml", new ViewDataDictionary { { "ActiveSection", "closure" }, { "ActivePage", "ProjectClosure" } }); }
+
+<h4><i class="fa fa-flag-checkered"></i> Project Closure</h4>
+
+@(Html.Kendo().Grid<ExceedERP.Core.Domain.ProjectManagement.ProjectClosure>()
+    .Name("grid")
+    .Columns(columns =>
+    {
+        columns.ForeignKey(c => c.ProjectInfoId, (IEnumerable)ViewData["Projects"], "ProjectInfoId", "ProjectName").Title("Project").Width(180);
+        columns.Bound(c => c.ClosureDate).Format("{0:MM/dd/yyyy}").Width(110);
+        columns.Bound(c => c.FinalInvoiceAmount).Title("Final Invoice").Format("{0:c}").Width(130);
+        columns.Bound(c => c.OutstandingRetention).Title("Outstanding Retention").Format("{0:c}").Width(150);
+        columns.Bound(c => c.ContractualClosureDate).Title("Contract Closure").Format("{0:MM/dd/yyyy}").Width(130);
+        columns.Bound(c => c.FinancialClosureDate).Title("Financial Closure").Format("{0:MM/dd/yyyy}").Width(130);
+        columns.Bound(c => c.Status).Width(100);
+        columns.Bound(c => c.ApprovedBy).Width(120);
+        columns.Command(c => { c.Edit(); c.Destroy(); }).Width(180);
+    })
+    .ToolBar(t => { t.Create(); t.Excel(); })
+    .Editable(e => e.Mode(GridEditMode.PopUp)
+        .Window(w => w.Width(750).Title("Project Closure Form"))
+        .TemplateName("ProjectClosureTemplate"))
+    .Pageable(p => p.Refresh(true).PageSizes(true).ButtonCount(5))
+    .Sortable().Filterable().Scrollable(s => s.Height(500))
+    .DataSource(ds => ds
+        .Ajax()
+        .ServerOperation(false)
+        .Model(m => m.Id(p => p.ProjectClosureId))
+        .Read(r => r.Action("ProjectClosure_Read", "ProjectClosure").Data("sendForgery"))
+        .Create(c => c.Action("ProjectClosure_Create", "ProjectClosure").Data("sendForgery"))
+        .Update(u => u.Action("ProjectClosure_Update", "ProjectClosure").Data("sendForgery"))
+        .Destroy(d => d.Action("ProjectClosure_Destroy", "ProjectClosure").Data("sendForgery"))
+    )
+)

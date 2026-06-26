@@ -1,0 +1,774 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+	@* <meta charset="utf-8" />*@
+	@*<meta name="viewport" content="width=device-width, initial-scale=1.0">*@
+	<title>SYSTEM</title>
+	<link href="~/Content/ace/css/ace.min.css" rel="stylesheet" />
+	<link href="~/Scripts/etp/jquery.calendars.picker.css" rel="stylesheet" />
+
+	<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+	<meta charset="utf-8" />
+
+	<meta name="description" content="overview &amp; stats" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+
+	<!-- bootstrap & fontawesome -->
+	<link rel="stylesheet" href="~/Content/ace/css/bootstrap.min.css" />
+	<link rel="stylesheet" href="~/Content/ace/font-awesome/4.2.0/css/font-awesome.min.css" />
+
+	<!-- page specific plugin styles -->
+	<!-- text fonts -->
+	<link rel="stylesheet" href="~/Content/ace/fonts/fonts.googleapis.com.css" />
+	<link href="~/Content/font-awesome.min.css" rel="stylesheet" />
+	<!-- ace styles -->
+	<link rel="stylesheet" href="~/Content/ace/css/ace.min.css" class="ace-main-stylesheet" id="main-ace-style" />
+    
+    <link href="~/Content/Exceed/crm-dashboard-styles.css" rel="stylesheet" />
+	
+	<script src="~/Content/ace/js/ace-extra.min.js"></script>
+
+	
+	<link href="@Url.Content("~/Content/kendo/2018.3.911/kendo.common-bootstrap.min.css")" rel="stylesheet" type="text/css" />
+	<link href="@Url.Content("~/Content/kendo/2018.3.911/kendo.mobile.all.min.css")" rel="stylesheet" type="text/css" />
+	<link href="@Url.Content("~/Content/kendo/2018.3.911/kendo.dataviz.min.css")" rel="stylesheet" type="text/css" />
+	<link href="@Url.Content("~/Content/kendo/2018.3.911/kendo.bootstrap.min.css")" rel="stylesheet" type="text/css" />
+	<link href="@Url.Content("~/Content/kendo/2018.3.911/kendo.dataviz.bootstrap.min.css")" rel="stylesheet" type="text/css" />
+	<script src="@Url.Content("~/Scripts/kendo/2018.3.911/jquery.min.js")"></script>
+	@*  <script src="@Url.Content("~/Scripts/jquery-dateFormat.js")"></script>*@
+	@*<script src="~/Scripts/jquery-dateFormat.js"></script>*@
+	<script src="@Url.Content("~/Scripts/kendo/2018.3.911/jszip.min.js")"></script>
+	<script src="@Url.Content("~/Scripts/kendo/2018.3.911/kendo.all.min.js")"></script>
+	<script src="@Url.Content("~/Scripts/kendo/2018.3.911/kendo.aspnetmvc.min.js")"></script>
+	<link href="~/Content/jsTree/themes/default/style.min.css" rel="stylesheet" />
+	<link href="~/Content/ExceedStyle.css" rel="stylesheet" />
+
+	@* Calnder *@
+	<script src="~/Scripts/etp/jquery.plugin.js"></script>
+	<script src="~/Scripts/etp/jquery.calendars.js"></script>
+	<script src="~/Scripts/etp/jquery.calendars.plus.js"></script>
+	<script src="~/Scripts/etp/jquery.calendars.picker.js"></script>
+	<script src="~/Scripts/etp/jquery.calendars.ethiopian.js"></script>
+	<script src="~/Scripts/etp/jquery.calendars.ethiopian-am.js"></script>
+
+	@*Account Code*@
+	<script src="~/Scripts/Exceed/AccountSelectors.js"></script>
+	<script src="~/Scripts/Exceed/AccountSelector.js"></script>
+	<script src="~/Scripts/Exceed/AccountSelectorWindow.js"></script>
+
+	<script src="~/Scripts/Exceed/GridValidation.js"></script>
+
+	@*Grid Button MarkUp*@
+	<link href="~/Scripts/Exceed/dist/css/ExceedKendos.css" rel="stylesheet" />
+	<link href="~/Scripts/Exceed/dist/css/ExceedStyle.css" rel="stylesheet" />
+	@*<script src="~/Scripts/Chart.bundle.min.js"></script>
+	<script src="~/Scripts/Chart.bundle.js"></script>
+	<script src="~/Scripts/Chart.js"></script>*@
+	<style>
+		/*html,body {
+			margin: 0;
+			padding: 0;
+		}*/
+
+		/*body {
+			font: 12px/1.5 Tahoma,sans-serif;
+			padding: 2em;
+		}*/
+
+		span.themeChooser {
+			float: right;
+		}
+
+		#tree {
+			height: 9em;
+		}
+
+		.panel-blue {
+			border-color: #3498db;
+		}
+
+
+		ul.login a {
+			color: #ffffff;
+		}
+
+		.dialog_css {
+			border: 0px none !important;
+			-moz-box-shadow: 1px 2px 4px 2px rgb(136, 136, 136);
+			-webkit-box-shadow: 1px 2px 4px 2px rgb(136, 136, 136);
+			box-shadow: 3px 6px 8px rgb(136, 136, 136);
+		}
+
+		legend {
+			font-size: 15px;
+		}
+
+		table {
+			font-size: 13px;
+		}
+
+		/* Hide the Grid header and pager during export */
+		/* Hide the Grid header and pager during export */
+		.k-pdf-export .k-grid-toolbar,
+		.k-pdf-export .k-pager-wrap,
+		.k-pdf-export .k-button-icontext,
+		.k-pdf-export .k-grid-edit,
+		.k-pdf-export .k-grouping-header,
+		.k-pdf-export .k-grid-delete,
+		.k-pdf-export .k-plus,
+		.k-pdf-export .k-filter {
+			display: none;
+		}
+
+		.k-grid-export a {
+			float: right;
+		}
+
+		.k-pdf-export {
+			font-family: "Nyala","DejaVu Sans";
+		}
+
+		.k-widget {
+			font-family: "Nyala","DejaVu Sans";
+		}
+
+
+		.k-grid tbody tr {
+			height: 18px;
+		}
+
+		.k-header h1 {
+			margin: 0;
+			padding: 30px 15px;
+			font-size: 32px;
+			font-weight: lighter;
+		}
+
+		/* Sticky footer styles
+		-------------------------------------------------- */
+		html {
+			position: relative;
+			min-height: 100%;
+		}
+
+		body {
+			/* Margin bottom by footer height */
+			margin-bottom: 60px;
+		}
+
+		.footer {
+			position: absolute;
+			bottom: 0;
+			width: 100%;
+			/* Set the fixed height of the footer here */
+			height: 60px;
+			background-color: #f5f5f5;
+		}
+
+		.container-fluid .text-muted {
+			margin: 20px 0;
+		}
+
+		.placeholders {
+			margin: 30px auto;
+		}
+
+		.placeholder img {
+			display: inline-block;
+		}
+
+		p .k-button {
+			margin: 0 15px 0 0;
+		}
+
+		.btn-toggle {
+			position: absolute;
+			top: 0;
+			left: 0;
+			box-shadow: none;
+			height: 48px;
+		}
+
+			.btn-toggle .k-icon {
+				opacity: 1;
+			}
+
+			.btn-toggle,
+			.k-primary.btn-toggle:hover,
+			.btn-toggle:focus:active:not(.k-state-disabled):not([disabled]),
+			.btn-toggle:focus:not(.k-state-disabled):not([disabled]) {
+				box-shadow: none;
+				border-radius: 0;
+			}
+
+				.btn-toggle .k-i-hbars,
+				.k-primary.btn-toggle:hover .k-i-hbars,
+				.btn-toggle:focus:active:not(.k-state-disabled):not([disabled]) .k-i-hbars,
+				.btn-toggle:focus:not(.k-state-disabled):not([disabled]) .k-i-hbars {
+					background-position: -80px -32px;
+				}
+
+		@@media (max-width: 768px) {
+			.k-item {
+				display: block;
+				clear: both;
+				float: none;
+				width: 100%;
+			}
+
+			.k-header h1 {
+				margin: 0;
+				padding: 16px 15px 14px 60px;
+				font-size: 18px;
+				font-weight: lighter;
+			}
+		}
+	</style>
+
+
+
+
+	<style>
+		#reportViewer1 {
+			position: relative;
+			width: 100%;
+			height: 900px;
+			font-family: Nyala, Verdana, Arial;
+		}
+	</style>
+
+
+	<script src="@Url.Content("~/Scripts/kendo.modernizr.custom.js")"></script>
+</head>
+
+<body class="no-skin">
+
+	<div id="delete-dialog" title="Confirmation" style="display:none;">
+		<p>Are you sure you want to delete this Item?</p>
+	</div>
+
+	<div id="navbar" class="navbar navbar-default">
+		<script type="text/javascript">
+			try { ace.settings.check('navbar', 'fixed') } catch (e) { }
+		</script>
+
+		<div class="navbar-container" id="navbar-container">
+			<button type="button" class="navbar-toggle menu-toggler pull-left" id="menu-toggler" data-target="#sidebar">
+				<span class="sr-only">Toggle sidebar</span>
+
+				<span class="icon-bar"></span>
+
+				<span class="icon-bar"></span>
+
+				<span class="icon-bar"></span>
+			</button>
+
+			<div class="navbar-header pull-left">
+				<a href="~/home/index" class="navbar-brand">
+					<small>
+						<i class="fa fa-home"></i>
+						ERP
+					</small>
+				</a>
+			</div>
+
+			<div class="navbar-buttons navbar-header pull-right" role="navigation">
+				<ul class="nav ace-nav">
+
+					<li class="blue">
+						<a href="#">
+							<i class="ace-icon fa fa-question icon-animated-bell"></i>
+							<span class="badge badge-important">Help</span>
+						</a>
+					</li>
+
+					<li class="grey">
+						<a data-toggle="dropdown" class="dropdown-toggle" href="#">
+							<i class="ace-icon fa fa-tasks"></i>
+							<span class="badge badge-grey">4</span>
+						</a>
+
+					</li>
+
+					<li class="purple">
+						<a data-toggle="dropdown" class="dropdown-toggle" href="#">
+							<i class="ace-icon fa fa-bell icon-animated-bell"></i>
+							<span class="badge badge-important">8</span>
+						</a>
+
+
+					</li>
+
+					<li class="green">
+						<a data-toggle="dropdown" class="dropdown-toggle" href="#">
+							<i class="ace-icon fa fa-envelope icon-animated-vertical"></i>
+							<span class="badge badge-success">5</span>
+						</a>
+
+						@*<ul class="dropdown-menu-right dropdown-navbar dropdown-menu dropdown-caret dropdown-close">
+								<li class="dropdown-header">
+									<i class="ace-icon fa fa-envelope-o"></i>
+									5 Messages
+								</li>
+
+								<li class="dropdown-content">
+									<ul class="dropdown-menu dropdown-navbar">
+										<li>
+											<a href="#" class="clearfix">
+												<img src="~/Content/ace/avatars/avatar.png" class="msg-photo" alt="Alex's Avatar" />
+												<span class="msg-body">
+													<span class="msg-title">
+														<span class="blue">Alex:</span>
+														Ciao sociis natoque penatibus et auctor ...
+													</span>
+
+													<span class="msg-time">
+														<i class="ace-icon fa fa-clock-o"></i>
+														<span>a moment ago</span>
+													</span>
+												</span>
+											</a>
+										</li>
+
+										<li>
+											<a href="#" class="clearfix">
+												<img src="~/Content/ace/avatars/avatar3.png" class="msg-photo" alt="Susan's Avatar" />
+												<span class="msg-body">
+													<span class="msg-title">
+														<span class="blue">Susan:</span>
+														Vestibulum id ligula porta felis euismod ...
+													</span>
+
+													<span class="msg-time">
+														<i class="ace-icon fa fa-clock-o"></i>
+														<span>20 minutes ago</span>
+													</span>
+												</span>
+											</a>
+										</li>
+
+										<li>
+											<a href="#" class="clearfix">
+												<img src="~/Content/ace/avatars/avatar4.png" class="msg-photo" alt="Bob's Avatar" />
+												<span class="msg-body">
+													<span class="msg-title">
+														<span class="blue">Bob:</span>
+														Nullam quis risus eget urna mollis ornare ...
+													</span>
+
+													<span class="msg-time">
+														<i class="ace-icon fa fa-clock-o"></i>
+														<span>3:15 pm</span>
+													</span>
+												</span>
+											</a>
+										</li>
+
+										<li>
+											<a href="#" class="clearfix">
+												<img src="~/Content/ace/avatars/avatar2.png" class="msg-photo" alt="Kate's Avatar" />
+												<span class="msg-body">
+													<span class="msg-title">
+														<span class="blue">Kate:</span>
+														Ciao sociis natoque eget urna mollis ornare ...
+													</span>
+
+													<span class="msg-time">
+														<i class="ace-icon fa fa-clock-o"></i>
+														<span>1:33 pm</span>
+													</span>
+												</span>
+											</a>
+										</li>
+
+										<li>
+											<a href="#" class="clearfix">
+												<img src="~/Content/ace/avatars/avatar5.png" class="msg-photo" alt="Fred's Avatar" />
+												<span class="msg-body">
+													<span class="msg-title">
+														<span class="blue">Fred:</span>
+														Vestibulum id penatibus et auctor  ...
+													</span>
+
+													<span class="msg-time">
+														<i class="ace-icon fa fa-clock-o"></i>
+														<span>10:09 am</span>
+													</span>
+												</span>
+											</a>
+										</li>
+									</ul>
+								</li>
+
+								<li class="dropdown-footer">
+									<a href="inbox.html">
+										See all messages
+										<i class="ace-icon fa fa-arrow-right"></i>
+									</a>
+								</li>
+							</ul>*@
+					</li>
+					<li class="light-blue">
+						@Html.Partial("_LoginPartial")
+					</li>
+
+				</ul>
+			</div>
+		</div><!-- /.navbar-container -->
+	</div>
+
+	<div class="main-container" id="main-container">
+		<script type="text/javascript">
+			try { ace.settings.check('main-container', 'fixed') } catch (e) { }
+		</script>
+
+		<div id="sidebar" class="sidebar responsive">
+			<script type="text/javascript">
+				try { ace.settings.check('sidebar', 'fixed') } catch (e) { }
+			</script>
+
+			<ul class="nav nav-list"></ul>
+
+			<ul class="nav nav-list">
+				@*@Html.Partial("_CRM")*@
+                @(Html.Partial("_CheckPrint"))
+			</ul>
+
+			<!-- /.nav-list -->
+
+			<ul class="nav nav-list">
+				@(Html.Partial("_Project"))
+			</ul>
+
+			<!-- /.nav-list -->
+
+			<ul class="nav nav-list">
+
+				@*@Html.Partial("_Fleet")*@
+			</ul><!-- /.nav-list -->
+
+			<ul class="nav nav-list">
+
+				@*@Html.Partial("_Maintenance")*@
+			</ul><!-- /.nav-list -->
+
+
+			<ul class="nav nav-list">
+
+				@*@Html.Partial("_Budget")*@
+			</ul><!-- /.nav-list -->
+
+			<ul class="nav nav-list">
+
+				@*@Html.Partial("_BudgetGAAP")*@
+			</ul><!-- /.nav-list -->
+
+
+			<div class="sidebar-toggle sidebar-collapse" id="sidebar-collapse">
+				<i class="ace-icon fa fa-angle-double-left" data-icon1="ace-icon fa fa-angle-double-left" data-icon2="ace-icon fa fa-angle-double-right"></i>
+			</div>
+
+			<script type="text/javascript">
+				try { ace.settings.check('sidebar', 'collapsed') } catch (e) { }
+			</script>
+		</div>
+
+		<div class="main-content">
+			<div class="main-content-inner">
+
+
+				<div class="page-content">
+					<div class="ace-settings-container" id="ace-settings-container">
+						<div class="btn btn-app btn-xs btn-warning ace-settings-btn" id="ace-settings-btn">
+							<i class="ace-icon fa fa-cog bigger-130"></i>
+						</div>
+
+						<div class="ace-settings-box clearfix" id="ace-settings-box">
+							<div class="pull-left width-50">
+
+
+								<div class="ace-settings-item">
+									<input type="checkbox" class="ace ace-checkbox-2" id="ace-settings-sidebar" />
+									<label class="lbl" for="ace-settings-sidebar"> Fixed Sidebar</label>
+								</div>
+
+								<div class="ace-settings-item">
+									<input type="checkbox" class="ace ace-checkbox-2" id="ace-settings-rtl" />
+									<label class="lbl" for="ace-settings-rtl"> Right To Left (rtl)</label>
+								</div>
+
+								<div class="ace-settings-item">
+									<input type="checkbox" class="ace ace-checkbox-2" id="ace-settings-add-container" />
+									<label class="lbl" for="ace-settings-add-container">
+										Inside
+										<b>.container</b>
+									</label>
+								</div>
+
+							</div><!-- /.pull-left -->
+
+							<div class="pull-left width-50">
+								<div class="ace-settings-item">
+									<input type="checkbox" class="ace ace-checkbox-2" id="ace-settings-hover" />
+									<label class="lbl" for="ace-settings-hover"> Submenu on Hover</label>
+								</div>
+
+								<div class="ace-settings-item">
+									<input type="checkbox" class="ace ace-checkbox-2" id="ace-settings-compact" />
+									<label class="lbl" for="ace-settings-compact"> Compact Sidebar</label>
+								</div>
+
+								<div class="ace-settings-item">
+									<input type="checkbox" class="ace ace-checkbox-2" id="ace-settings-highlight" />
+									<label class="lbl" for="ace-settings-highlight"> Alt. Active Item</label>
+								</div>
+
+							</div><!-- /.pull-left -->
+
+
+							<input class="themeChooser" value="default" />
+							<div id="tree"></div>
+
+							<div class="pull-left width-100">
+								@{
+									var culture = System.Threading.Thread.CurrentThread.CurrentUICulture.Name.ToLowerInvariant();
+								}
+
+								@helper selected(string c, string culture)
+								{
+									if (c == culture)
+									{
+										@:checked="checked"
+									}
+								}
+								@using (Html.BeginForm("SetCulture", "Home", new { area = "" }))
+								{
+									<fieldset>
+										@*<h5>@Resources.Resources.Common_ChooseYourLanguage</h5>*@
+										<div class="control-group">
+											<div class="controls">
+												<label for="am">
+													<input name="culture" id="am" value="am" class="language" type="radio" @selected("am", culture) /> አማርኛ
+												</label>
+											</div>
+										</div>
+										@*<div class="control-group">
+												<div class="controls">
+													<label for="or">
+														<input name="culture" id="or" value="or" class="language" type="radio" @selected("or", culture) /> Afaan Oromo
+													</label>
+												</div>
+											</div>*@
+										<div class="control-group">
+											<div class="controls">
+												<label for="en-us">
+													<input name="culture" id="en-us" value="en-us" class="language" type="radio" @selected("en-us", culture) /> English
+												</label>
+											</div>
+										</div>
+
+
+									</fieldset>
+								}
+							</div><!-- /.pull-left -->
+						</div><!-- /.ace-settings-box -->
+					</div><!-- /.ace-settings-container -->
+
+
+					<div class="row">
+
+						@*<i class="fa fa-home"></i>
+							@Html.MvcSiteMap().SiteMapPath()*@
+
+					</div>
+					<div class="row">
+						<div class="col-xs-12">
+							<!-- PAGE CONTENT BEGINS -->
+							@RenderBody()
+
+							<!-- PAGE CONTENT ENDS -->
+						</div><!-- /.col -->
+					</div><!-- /.row -->
+				</div><!-- /.page-content -->
+			</div>
+		</div><!-- /.main-content -->
+
+		<div class="footer">
+			<div class="footer-inner">
+				<div class="footer-content">
+					<span class="bigger-120">
+						&nbsp;&nbsp;
+						Developed By <span class="blue bolder">EXCEED</span>
+						IT Systems &copy; 2014-@DateTime.Today.Year
+					</span>
+
+					&nbsp; &nbsp;
+
+				</div>
+			</div>
+		</div>
+
+		<a href="#" id="btn-scroll-up" class="btn-scroll-up btn btn-sm btn-inverse">
+			<i class="ace-icon fa fa-angle-double-up icon-only bigger-110"></i>
+		</a>
+	</div><!-- /.main-container -->
+	@*<script src="~/Content/ace/js/jquery.mobile.custom.min.js"></script>*@
+	<script src="~/Content/ace/js/bootstrap.min.js"></script>
+
+
+
+	<!-- page specific plugin scripts -->
+	<!--[if lte IE 8]>
+	  <script src="~/Content/ace/js/excanvas.min.js"></script>
+	<![endif]-->
+	<script src="~/Content/ace/js/jquery-ui.custom.min.js"></script>
+	<script src="~/Content/ace/js/jquery.ui.touch-punch.min.js"></script>
+	<script src="~/Content/ace/js/jquery.easypiechart.min.js"></script>
+	<script src="~/Content/ace/js/jquery.sparkline.min.js"></script>
+	<script src="~/Content/ace/js/jquery.flot.min.js"></script>
+	<script src="~/Content/ace/js/jquery.flot.pie.min.js"></script>
+	<script src="~/Content/ace/js/jquery.flot.resize.min.js"></script>
+
+	<!-- ace scripts -->
+	<script src="~/Content/ace/js/ace-elements.min.js"></script>
+	<script src="~/Content/ace/js/ace.min.js"></script>
+
+
+	<link href="~/Content/Jqury-ui/jquery-ui.css" rel="stylesheet" />
+	@*<script src="~/Content/Jqury-ui/jquery-1.10.2.js"></script>*@
+	<script src="~/Content/Jqury-ui/jquery-ui.js"></script>
+
+	@*<script src="~/Scripts/jquery.unobtrusive-ajax.js"></script>*@
+	<script src="~/Scripts/jquery.validate.min.js"></script>
+	<script src="~/Scripts/jquery.validate.unobtrusive.js"></script>
+
+	@* <script src="~/Scripts/etp/jquery.min.js"></script>*@
+
+
+	<script src="~/Scripts/js.cookie.js"></script>
+	@* <script src="~/Scripts/NavigationState.js"></script>*@
+
+	@*<script src="~/Scripts/MatrixScript.js"></script>
+		<script src="~/Scripts/MatrixScript1.js"></script>
+		<script src="~/Scripts/MatrixCommon.js"></script>
+		<script src="~/Scripts/Selector.js"></script>
+		<script src="~/Scripts/exDashboard.js"></script>*@
+
+	<script src="~/Content/jsTree/jstree.min.js"></script>
+
+
+	<script type="text/javascript">
+		$(function () {
+			// 6 create an instance when the DOM is ready
+			$('#jstree').jstree();
+			// 7 bind to events triggered on the tree
+			//$('#jstree').on("changed.jstree", function (e, data) {
+			//    console.log(data.selected);
+			//});
+			// 8 interact with the tree - either way is OK
+			//$('button').on('click', function () {
+			//    $('#jstree').jstree(true).select_node('child_node_1');
+			//    $('#jstree').jstree('select_node', 'child_node_1');
+			//    $.jstree.reference('#jstree').select_node('child_node_1');
+			//});
+		});
+
+		// theme chooser drop-down
+		$(".themeChooser").kendoDropDownList({
+			dataSource: [
+				{ text: "Black", value: "black" },
+				{ text: "Blue Opal", value: "blueopal" },
+				{ text: "Default", value: "default" },
+				{ text: "Metro", value: "metro" },
+				{ text: "Silver", value: "silver" },
+				{ text: "Blue Black", value: "BlueBlack" }
+			],
+			dataTextField: "text",
+			dataValueField: "value",
+			change: function (e) {
+				var theme = (this.value() || "default").toLowerCase();
+
+				changeTheme(theme);
+			}
+		});
+
+		// sample widget on the page
+		$("#tree").kendoTreeView({
+			dataSource: [
+				{
+					text: "foo", expanded: true, items: [
+					  { text: "bar", selected: true }
+					]
+				},
+				{ text: "baz" }
+			]
+		});
+
+		// loads new stylesheet
+		function changeTheme(skinName, animate) {
+			var doc = document,
+				kendoLinks = $("link[href*='kendo.']", doc.getElementsByTagName("head")[0]),
+				commonLink = kendoLinks.filter("[href*='kendo.common']"),
+				skinLink = kendoLinks.filter(":not([href*='kendo.common'])"),
+				href = location.href,
+				skinRegex = /kendo\.\w+(\.min)?\.css/i,
+				Extension = skinLink.attr("rel") === "stylesheet" ? ".css" : ".less",
+				url = commonLink.attr("href").replace(skinRegex, "kendo." + skinName + "$1" + ExceedERP.Helpers.Common.EnumExtension),
+				exampleElement = $("#example");
+
+			function preloadStylesheet(file, callback) {
+				var element = $("<link rel='stylesheet' media='print' href='" + file + "'").appendTo("head");
+
+				setTimeout(function () {
+					callback();
+					element.remove();
+				}, 100);
+			}
+
+			function replaceTheme() {
+				var oldSkinName = $(doc).data("kendoSkin"),
+					newLink;
+
+				if (kendo.support.browser.msie) {
+					newLink = doc.createStyleSheet(url);
+				} else {
+					newLink = skinLink.eq(0).clone().attr("href", url);
+					newLink.insertBefore(skinLink[0]);
+				}
+
+				skinLink.remove();
+
+				$(doc.documentElement).removeClass("k-" + oldSkinName).addClass("k-" + skinName);
+			}
+
+			if (animate) {
+				preloadStylesheet(url, replaceTheme);
+			} else {
+				replaceTheme();
+			}
+		};
+
+
+	</script>
+
+	@*<script type="text/javascript">
+		$(document).ready(function () {
+			var calendar = $.calendars.instance("ethiopian", "am");
+			$(".et-popup-picker").calendarsPicker({ calendar: calendar, yearRange: "+10:-10" });
+			// $('').calendarsPicker({ calendar: $.calendars.instance('ethiopian') });
+		});
+		</script>*@
+
+
+</body>
+
+</html>
+
+<style>
+	#reportViewer1 {
+		position: relative;
+		width: 100%;
+		height: 900px;
+		font-family: Verdana, Arial;
+	}
+</style>

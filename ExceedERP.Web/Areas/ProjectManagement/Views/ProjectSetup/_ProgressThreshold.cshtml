@@ -1,0 +1,36 @@
+@using ExceedERP.Core.Domain.ProjectManagement.Setup
+<div class="setup-tab-content">
+    <p class="text-muted">
+        Define Green / Yellow / Red performance bands used by the dashboard .<br />
+        <strong>Example:</strong> Green ≥ 90%, Yellow 70–89%, Red &lt; 70%.
+    </p>
+    @(Html.Kendo().Grid<ProgressThreshold>()
+                .Name("gridThreshold")
+                .Columns(columns =>
+                {
+                    columns.Bound(c => c.ThresholdName).Width(130).Title("Band");
+                    columns.Bound(c => c.MinPercent).Width(100).Title("Min (%)").Format("{0:N1}");
+                    columns.Bound(c => c.MaxPercent).Width(100).Title("Max (%)").Format("{0:N1}");
+                    columns.Bound(c => c.ColorCode).Width(110).Title("Color");
+                    columns.Bound(c => c.StatusLabel).Width(130).Title("Label");
+                    columns.Bound(c => c.VarianceType).Width(130).Title("Variance Type");
+                    columns.Command(c => { c.Edit(); c.Destroy(); }).Width(180);
+                })
+                .ToolBar(t => { t.Create(); t.Excel(); })
+                .Scrollable(s => s.Height(400))
+                .Sortable()
+                .Editable(e => e.Mode(GridEditMode.PopUp)
+                    .TemplateName("ProgressThresholdEditor")
+                    .Window(w => w.Width(560).Title("Progress Threshold")))
+                .Pageable(p => p.Refresh(true).PageSizes(true))
+                .DataSource(ds => ds.Ajax()
+                    .Events(ev => ev.Error("error_handler(\"gridThreshold\")"))
+                    .ServerOperation(false)
+                    .Model(m => m.Id(p => p.ProgressThresholdId))
+                    .Read(r => r.Action("ProgressThreshold_Read", "ProjectSetup"))
+                    .Create(r => r.Action("ProgressThreshold_Create", "ProjectSetup"))
+                    .Update(r => r.Action("ProgressThreshold_Update", "ProjectSetup"))
+                    .Destroy(r => r.Action("ProgressThreshold_Destroy", "ProjectSetup"))
+                    .PageSize(10))
+    )
+</div>

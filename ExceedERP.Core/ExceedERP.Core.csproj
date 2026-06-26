@@ -1,0 +1,168 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{79503D6A-E3C6-4641-8255-3C6188B929E4}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>ExceedERP.Core</RootNamespace>
+    <AssemblyName>ExceedERP.Core</AssemblyName>
+    <TargetFrameworkVersion>v4.5</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <SccProjectName>SAK</SccProjectName>
+    <SccLocalPath>SAK</SccLocalPath>
+    <SccAuxPath>SAK</SccAuxPath>
+    <SccProvider>SAK</SccProvider>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.1.3\lib\net45\EntityFramework.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.1.3\lib\net45\EntityFramework.SqlServer.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Microsoft.Web.Infrastructure, Version=1.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Web.Infrastructure.1.0.0.0\lib\net40\Microsoft.Web.Infrastructure.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Security" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Web.Helpers, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.6\lib\net45\System.Web.Helpers.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Mvc, Version=5.2.6.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.Mvc.5.2.6\lib\net45\System.Web.Mvc.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Razor, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.Razor.3.2.6\lib\net45\System.Web.Razor.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.WebPages, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.6\lib\net45\System.Web.WebPages.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.WebPages.Deployment, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.6\lib\net45\System.Web.WebPages.Deployment.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.WebPages.Razor, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.6\lib\net45\System.Web.WebPages.Razor.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Xml" />
+    <Reference Include="XAPI">
+      <HintPath>..\packages\XAPI.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Domain\CheckPrint\Check.cs" />
+    <Compile Include="Domain\CheckPrint\CheckBook.cs" />
+    <Compile Include="Domain\CheckPrint\CheckPrintEnums.cs" />
+    <Compile Include="Domain\CheckPrint\CPBank.cs" />
+    <Compile Include="Domain\CheckPrint\CPPaymentVoucher.cs" />
+    <Compile Include="Domain\Common\Approval.cs" />
+    <Compile Include="Domain\Common\BranchRelated.cs" />
+    <Compile Include="Domain\Common\Enum.cs" />
+    <Compile Include="Domain\Common\HRM\Address.cs" />
+    <Compile Include="Domain\Common\HRM\Attachment.cs" />
+    <Compile Include="Domain\Common\HRM\Bank.cs" />
+    <Compile Include="Domain\Common\HRM\BankReference.cs" />
+    <Compile Include="Domain\Common\HRM\Branch.cs" />
+    <Compile Include="Domain\Common\HRM\Configuration.cs" />
+    <Compile Include="Domain\Common\HRM\Country.cs" />
+    <Compile Include="Domain\Common\HRM\EmployeeIdView.cs" />
+    <Compile Include="Domain\Common\HRM\Identification.cs" />
+    <Compile Include="Domain\Common\HRM\IndustryInvolved.cs" />
+    <Compile Include="Domain\Common\HRM\Language.cs" />
+    <Compile Include="Domain\Common\HRM\LanguageProficiency.cs" />
+    <Compile Include="Domain\Common\HRM\Lookup.cs" />
+    <Compile Include="Domain\Common\HRM\MainCompany.cs" />
+    <Compile Include="Domain\Common\HRM\MainCompanyStructure.cs" />
+    <Compile Include="Domain\Common\HRM\Period.cs" />
+    <Compile Include="Domain\Common\HRM\Person_Employee.cs" />
+    <Compile Include="Domain\Common\HRM\Relation.cs" />
+    <Compile Include="Domain\Common\HRM\Structure.cs" />
+    <Compile Include="Domain\Common\HRM\vwModel_Organization.cs" />
+    <Compile Include="Domain\Common\Notification.cs" />
+    <Compile Include="Domain\Common\NotifModels.cs" />
+    <Compile Include="Domain\Common\VoucherDistribution.cs" />
+    <Compile Include="Domain\Common\VoucherValidation.cs" />
+    <Compile Include="Domain\DashboardDictionary.cs" />
+    <Compile Include="Domain\DashBoard\FinanceDashboard.cs" />
+    <Compile Include="Domain\Common\TrackTransaction.cs" />
+    <Compile Include="Domain\Common\TrackUser.cs" />
+    <Compile Include="Domain\GobalEnums.cs" />
+    <Compile Include="Domain\Global\GlobalEnums.cs" />
+    <Compile Include="Domain\Global\GlobalOperationLog.cs" />
+    <Compile Include="Domain\ProjectManagement\MonthlyPlan.cs" />
+    <Compile Include="Domain\ProjectManagement\PaymentCertificate.cs" />
+    <Compile Include="Domain\ProjectManagement\ProjectAgreement.cs" />
+    <Compile Include="Domain\ProjectManagement\ProjectBillingManagement.cs" />
+    <Compile Include="Domain\ProjectManagement\ProjectDocumentManagement.cs" />
+    <Compile Include="Domain\ProjectManagement\ProjectInfo.cs" />
+    <Compile Include="Domain\ProjectManagement\ProjectInitiation.cs" />
+    <Compile Include="Domain\ProjectManagement\ProjectIssueManagement.cs" />
+    <Compile Include="Domain\ProjectManagement\ProjectPayment.cs" />
+    <Compile Include="Domain\ProjectManagement\ProjectRolesAndApproval.cs" />
+    <Compile Include="Domain\ProjectManagement\ProjectScheduling.cs" />
+    <Compile Include="Domain\ProjectManagement\ProjectWbsCosting.cs" />
+    <Compile Include="Domain\ProjectManagement\ResourceRequest.cs" />
+    <Compile Include="Domain\ProjectManagement\RiskManagement.cs" />
+    <Compile Include="Domain\ProjectManagement\Setup\ProjectSetup.cs" />
+    <Compile Include="Localization\Resources.am.Designer.cs" />
+    <Compile Include="Localization\Resources.Designer.cs" />
+    <Compile Include="Localization\ResourcesCourt.am.Designer.cs" />
+    <Compile Include="Localization\ResourcesCourt.Designer.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="ExceedERP.ApplicationServices.csproj" />
+    <None Include="ExceedERP.Repository.csproj" />
+    <None Include="ExceedERP.Web.csproj" />
+    <None Include="packages.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Localization\Resources.am.resx">
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Localization\Resources.resx" />
+    <EmbeddedResource Include="Localization\ResourcesCourt.am.resx" />
+    <EmbeddedResource Include="Localization\ResourcesCourt.resx" />
+  </ItemGroup>
+  <ItemGroup />
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

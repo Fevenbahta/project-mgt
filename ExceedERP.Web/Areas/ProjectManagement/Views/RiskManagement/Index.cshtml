@@ -1,0 +1,62 @@
+@model ExceedERP.Core.Domain.ProjectManagement.RiskManagement
+@using ExceedERP.Helpers.Common
+
+@{ Html.RenderPartial("~/Views/Shared/_PMContextNav.cshtml", new ViewDataDictionary { { "ActiveSection", "control" }, { "ActivePage", "RiskManagement" } }); }
+
+<h4><i class="fa fa-shield"></i> Risk Management</h4>
+
+@(Html.Kendo().Grid<ExceedERP.Core.Domain.ProjectManagement.RiskManagement>()
+        .Name("grid")
+        .Columns(columns =>
+        {
+            columns.ForeignKey(e => e.ProjectInfoId, (IEnumerable)ViewData["Projects"], "ProjectInfoId", "ProjectName").Width(150);
+            columns.Bound(c => c.Risk).Width(150);
+            columns.Bound(c => c.MitigationPlan).Width(150);
+            columns.Bound(c => c.ContigencyPlan).Width(150);
+            columns.Bound(c => c.RiskStatus).Width(100);
+            columns.Bound(c => c.RiskSummary).Width(150);
+            columns.Command(command => { command.Edit(); command.Destroy(); }).Width(200);
+        })
+        .ToolBar(toolbar => { toolbar.Create(); toolbar.Excel(); })
+        .Events(ev => ev.DataBound("dataBound").Edit("onRiskManagementEdit").Save("onRiskManagementSave"))
+        .Scrollable(s => s.Height(600))
+        .Sortable()
+        .Filterable()
+        .Editable(editable => editable.Mode(GridEditMode.PopUp)
+            .Window(w => w.Width(700).Title("Risk Management Form"))
+            .TemplateName("RiskManagementTemplate"))
+        .Pageable(pageable => pageable.Refresh(true).PageSizes(true).ButtonCount(5))
+        .DataSource(dataSource => dataSource
+            .Ajax()
+            .Events(ev => ev.Error("error_handler(\"grid\")").RequestStart("onRequestStart(\"grid\")").RequestEnd("onRequestEnd(\"grid\")"))
+            .ServerOperation(false)
+            .Model(model => model.Id(p => p.RiskManagementId))
+            .Read(read => read.Action("RiskManagement_Read", "RiskManagement").Data("sendForgery"))
+            .Create(create => create.Action("RiskManagement_Create", "RiskManagement").Data("sendForgery"))
+            .Update(update => update.Action("RiskManagement_Update", "RiskManagement").Data("sendForgery"))
+            .Destroy(destroy => destroy.Action("RiskManagement_Destroy", "RiskManagement").Data("sendForgery"))
+            .Sort(sort => { sort.Add(m => m.LastModified).Descending(); })
+            .PageSize(10))
+)
+
+<script>
+    function onRiskManagementEdit(e) {
+        if (e.model.isNew()) {
+            setTimeout(function () {
+                var dd = $("#ProjectInfoId").data("kendoDropDownList");
+                if (dd) { dd.value(0); dd.trigger("change"); }
+            }, 100);
+        }
+    }
+    function onRiskManagementSave(e) {}
+    function dataBound() {}
+    function error_handler(gridName) { return function (e) { console.log("Error in " + gridName + ":", e); }; }
+    function onRequestStart(gridName) { return function (e) {}; }
+    function onRequestEnd(gridName) { return function (e) {}; }
+</script>
+<style type="text/css">
+    div.k-edit-form-container { width: auto; }
+    .k-textbox, .k-numerictextbox, .k-dropdown, .k-dropdowntree, .k-datepicker, .k-upload { width: 90%; }
+    .k-picker-wrap .k-input, .k-dropdown .k-dropdown-wrap, .k-dropdowntree .k-dropdown-wrap, .k-numerictextbox .k-input { height: 2.70em; }
+    input.k-textbox { height: 2.80em; }
+</style>

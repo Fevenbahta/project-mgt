@@ -1,0 +1,88 @@
+@model ExceedERP.Core.Domain.ProjectManagement.WbsElement
+@using ExceedERP.Helpers.Common
+
+@{ Html.RenderPartial("~/Views/Shared/_PMContextNav.cshtml", new ViewDataDictionary { { "ActiveSection", "wbs" }, { "ActivePage", "WbsElement" } }); }
+
+<h4><i class="fa fa-sitemap"></i> Work Breakdown Structure (WBS)</h4>
+
+@(Html.Kendo().Grid<ExceedERP.Core.Domain.ProjectManagement.WbsElement>()
+            .Name("grid")
+            .Columns(columns =>
+            {
+                columns.ForeignKey(e => e.ProjectInfoId, (IEnumerable)ViewData["Projects"], "ProjectInfoId", "ProjectName").Width(150);
+                columns.Bound(c => c.WbsCode).Width(110);
+                columns.Bound(c => c.WbsName).ClientTemplate("#= formatWbsName(data) #").Width(220);
+                columns.Bound(c => c.Unit).Width(80);
+                columns.Bound(c => c.SequenceNo).Width(90);
+                columns.Bound(c => c.Status).Width(100);
+                columns.Bound(c => c.Description).Width(180);
+                columns.Command(command => { command.Edit(); command.Destroy(); }).Width(200);
+            })
+            .ToolBar(toolbar =>
+            {
+                toolbar.Create();
+                toolbar.Excel();
+            })
+            .Events(ev => ev
+                .DataBound("dataBound")
+                .Edit("onWbsElementEdit")
+            )
+            .Scrollable(s => s.Height(600))
+            .Sortable()
+            .Filterable()
+            .Editable(editable => editable.Mode(GridEditMode.PopUp)
+                .Window(w => w.Width(700).Title("WBS Element Form"))
+                .TemplateName("WbsElementTemplate"))
+            .Pageable(pageable => pageable
+                .Refresh(true)
+                .PageSizes(true)
+                .ButtonCount(5))
+            .DataSource(dataSource => dataSource
+                .Ajax()
+                .Events(ev => ev
+                    .Error("error_handler(\"grid\")")
+                    .RequestStart("onRequestStart(\"grid\")")
+                    .RequestEnd("onRequestEnd(\"grid\")")
+                )
+                .ServerOperation(false)
+                .Model(model =>
+                {
+                    model.Id(p => p.WbsElementId);
+                    model.Field(p => p.ProjectInfoId).DefaultValue(0);
+                    model.Field(p => p.Level).Editable(false);
+                })
+                .Read(read => read.Action("WbsElement_Read", "WbsElement").Data("sendForgery"))
+                .Create(create => create.Action("WbsElement_Create", "WbsElement").Data("sendForgery"))
+                .Update(update => update.Action("WbsElement_Update", "WbsElement").Data("sendForgery"))
+                .Destroy(destroy => destroy.Action("WbsElement_Destroy", "WbsElement").Data("sendForgery"))
+                .Sort(sort => sort.Add(m => m.SequenceNo).Ascending())
+                .PageSize(10)
+            )
+)
+
+<script>
+    function formatWbsName(data) {
+        var level = data.Level || 0;
+        var name = data.WbsName || "";
+        var spaces = new Array((level * 4) + 1).join('&nbsp;');
+        return spaces + kendo.htmlEncode(name);
+    }
+    function onWbsElementEdit(e) {
+        if (e.model.isNew()) {
+            setTimeout(function () {
+                var dd = $("#ProjectInfoIdDropDown").data("kendoDropDownList");
+                if (dd) { dd.value(0); dd.trigger("change"); }
+            }, 100);
+        }
+    }
+    function dataBound() {}
+    function error_handler(gridName) { return function (e) { console.log("Error in " + gridName + ":", e); }; }
+    function onRequestStart(gridName) { return function (e) {}; }
+    function onRequestEnd(gridName) { return function (e) {}; }
+</script>
+<style type="text/css">
+    div.k-edit-form-container { width: auto; }
+    .k-textbox, .k-numerictextbox, .k-dropdown, .k-dropdowntree, .k-datepicker, .k-upload { width: 90%; }
+    .k-picker-wrap .k-input, .k-dropdown .k-dropdown-wrap, .k-dropdowntree .k-dropdown-wrap, .k-numerictextbox .k-input { height: 2.70em; }
+    input.k-textbox { height: 2.80em; }
+</style>

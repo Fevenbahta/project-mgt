@@ -1,0 +1,147 @@
+@model ExceedERP.Core.Domain.ProjectManagement.BillingMilestone
+@using ExceedERP.Helpers.Common
+
+@{ Html.RenderPartial("~/Views/Shared/_PMContextNav.cshtml", new ViewDataDictionary { { "ActiveSection", "wbs" }, { "ActivePage", "BillingMilestone" } }); }
+
+<h4><i class="fa fa-flag-checkered"></i> Billing Milestones</h4>
+
+@(Html.Kendo().Grid<ExceedERP.Core.Domain.ProjectManagement.BillingMilestone>()
+        .Name("grid")
+        .Columns(columns =>
+        {
+            columns.ForeignKey(e => e.WbsElementId, (IEnumerable)ViewData["WbsElements"], "WbsElementId", "WbsName").Width(170);
+            columns.Bound(c => c.MilestoneName).Width(160);
+            columns.Bound(c => c.MilestonePercent).Width(100).Format("{0:N2}");
+            columns.Bound(c => c.MilestoneAmount).Width(130).Format("{0:N2}");
+            columns.Bound(c => c.DueDate).Width(110).Format("{0:yyyy-MM-dd}");
+            columns.Bound(c => c.Status).Width(100);
+            columns.Command(command => { command.Edit(); command.Destroy(); }).Width(200);
+        })
+        .ToolBar(toolbar =>
+        {
+            toolbar.Create();
+            toolbar.Excel();
+        })
+        .Events(ev => ev.DataBound("dataBound").Edit("onBillingMilestoneEdit"))
+        .Scrollable(s => s.Height(600))
+        .Sortable()
+        .Filterable()
+        .Editable(editable => editable.Mode(GridEditMode.PopUp)
+            .Window(w => w.Width(700).Title("Billing Milestone Form"))
+            .TemplateName("BillingMilestoneTemplate"))
+        .Pageable(pageable => pageable.Refresh(true).PageSizes(true).ButtonCount(5))
+        .DataSource(dataSource => dataSource
+            .Ajax()
+            .Events(ev => ev.Error("error_handler(\"grid\")").RequestStart("onRequestStart(\"grid\")").RequestEnd("onRequestEnd(\"grid\")"))
+            .ServerOperation(false)
+            .Model(model =>
+            {
+                model.Id(p => p.BillingMilestoneId);
+                model.Field(p => p.WbsElementId).DefaultValue(0);
+            })
+            .Read(read => read.Action("BillingMilestone_Read", "BillingMilestone").Data("sendForgery"))
+            .Create(create => create.Action("BillingMilestone_Create", "BillingMilestone").Data("sendForgery"))
+            .Update(update => update.Action("BillingMilestone_Update", "BillingMilestone").Data("sendForgery"))
+            .Destroy(destroy => destroy.Action("BillingMilestone_Destroy", "BillingMilestone").Data("sendForgery"))
+            .Sort(sort => sort.Add(m => m.DueDate).Ascending())
+            .PageSize(10)
+        )
+)
+
+<script>
+    var _mileWbsTotal = 0;      // WBS element estimate total
+    var _mileAgreedPrice = 0;   // Project agreement agreed price
+    var _mileUpdatingPct = false;
+    var _mileUpdatingAmt = false;
+
+    // Existing handlers from your main view
+    function onBillingMilestoneEdit(e) {
+        if (e.model.isNew()) {
+            setTimeout(function () {
+                var dd = $("#WbsElementIdDropDown").data("kendoDropDownList");
+                if (dd) { dd.value(0); dd.trigger("change"); }
+            }, 100);
+        }
+    }
+    function dataBound() {}
+    function error_handler(gridName) { return function (e) { console.log("Error in " + gridName + ":", e); }; }
+    function onRequestStart(gridName) { return function (e) {}; }
+    function onRequestEnd(gridName) { return function (e) {}; }
+
+    // --- Moved from your Editor Template to the main view context ---
+    function onMilestoneWbsChanged() {
+        var wbsId = parseInt($("#WbsElementIdDropDown").data("kendoDropDownList").value()) || 0;
+        if (!wbsId) { $("#milestoneRefBanner").hide(); return; }
+
+        // Load WBS estimate total
+        $.get('@Url.Action("GetEstimateTotalByWbs", "ProjectManagementDataProvider", new { Area = "ProjectManagement" })',
+            { wbsElementId: wbsId },
+            function (data) {
+                _mileWbsTotal = data.total || 0;
+                $("#mileWbsEstText").text(kendo.format("{0:N2}", _mileWbsTotal));
+                recalcMilestoneFromPercent();
+                $("#milestoneRefBanner").show();
+            }
+        );
+
+        // Load agreement agreed price for the project
+        $.get('@Url.Action("GetAllWbsElements", "ProjectManagementDataProvider", new { Area = "ProjectManagement" })',
+            function (wbsList) {
+                var wbs = wbsList.filter(function (w) { return w.WbsElementId === wbsId; })[0];
+                if (!wbs) return;
+                $.get('@Url.Action("GetAgreedPriceByProject", "ProjectManagementDataProvider", new { Area = "ProjectManagement" })',
+                    { projectInfoId: wbs.ProjectInfoId },
+                    function (agr) {
+                        _mileAgreedPrice = agr.found ? agr.agreedPrice : 0;
+                        $("#mileAgreedText").text(agr.found
+                            ? kendo.format("{0:N2}", agr.agreedPrice) + " " + agr.currency
+                            : "No agreement");
+                    }
+                );
+            }
+        );
+    }
+
+    function onMilestonePercentChange() {
+        if (_mileUpdatingAmt) return;
+        _mileUpdatingPct = true;
+        var pct = parseFloat($("#MilestonePercent").data("kendoNumericTextBox").value()) || 0;
+        var refBase = _mileWbsTotal > 0 ? _mileWbsTotal : _mileAgreedPrice;
+        if (refBase > 0 && pct > 0) {
+            var computed = Math.round(pct / 100 * refBase * 100) / 100;
+            var amtBox = $("#MilestoneAmount").data("kendoNumericTextBox");
+            if (amtBox) amtBox.value(computed);
+            $("#mileAmountText").text(kendo.format("{0:N2}", computed));
+        }
+        _mileUpdatingPct = false;
+    }
+
+    function onMilestoneAmountChange() {
+        if (_mileUpdatingPct) return;
+        _mileUpdatingAmt = true;
+        var amt = parseFloat($("#MilestoneAmount").data("kendoNumericTextBox").value()) || 0;
+        var refBase = _mileWbsTotal > 0 ? _mileWbsTotal : _mileAgreedPrice;
+        if (refBase > 0 && amt > 0) {
+            var computed = Math.round(amt / refBase * 100 * 10000) / 10000;
+            var pctBox = $("#MilestonePercent").data("kendoNumericTextBox");
+            if (pctBox) pctBox.value(computed);
+        }
+        $("#mileAmountText").text(kendo.format("{0:N2}", amt));
+        _mileUpdatingAmt = false;
+    }
+
+    function recalcMilestoneFromPercent() {
+        onMilestonePercentChange();
+    }
+
+    // Trigger calculation lifecycle when an existing milestone popup opens
+    $(document).on("html-insertion-or-ready", function() {
+         // Alternatively, handle this setup inside your existing 'onBillingMilestoneEdit' logic
+    });
+</script>
+<style type="text/css">
+    div.k-edit-form-container { width: auto; }
+    .k-textbox, .k-numerictextbox, .k-dropdown, .k-dropdowntree, .k-datepicker, .k-upload { width: 90%; }
+    .k-picker-wrap .k-input, .k-dropdown .k-dropdown-wrap, .k-dropdowntree .k-dropdown-wrap, .k-numerictextbox .k-input { height: 2.70em; }
+    input.k-textbox { height: 2.80em; }
+</style>

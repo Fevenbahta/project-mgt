@@ -1,0 +1,207 @@
+@using System.Collections
+@using ExceedERP.Core.Domain.ProjectManagement
+@using ExceedERP.Web.Areas.ProjectManagement.Controllers
+
+@{
+    Html.RenderPartial("~/Views/Shared/_PMContextNav.cshtml", new ViewDataDictionary { { "ActiveSection", "contract" }, { "ActivePage", "PaymentCertificate" } });
+}
+
+<h4><i class="fa fa-file-text-o"></i> Payment Certificates</h4>
+
+@* ── Project Filter Row ── *@
+<div class="row" style="margin-bottom:12px">
+    <div class="col-sm-4">
+        <label class="k-label">Filter by Project</label>
+        @(Html.Kendo().DropDownList()
+                            .Name("pcProjectFilter")
+                            .OptionLabel("-- All Projects --")
+                            .DataTextField("ProjectName")
+                            .DataValueField("ProjectInfoId")
+                            .BindTo((IEnumerable)ViewData["Projects"])
+                            .Events(e => e.Change("onPcProjectChange"))
+                            .HtmlAttributes(new { style = "width:100%" })
+        )
+    </div>
+</div>
+
+@* ── Main Payment Certificate Grid ── *@
+@(Html.Kendo().Grid<PaymentCertificateViewModel>()
+                .Name("pcGrid")
+                .Columns(columns =>
+                {
+                    columns.ForeignKey(c => c.ProjectInfoId, (IEnumerable)ViewData["Projects"], "ProjectInfoId", "ProjectName").Title("Project").Width(150);
+                    columns.Bound(c => c.MbDisplay).Title("Measurement Book").Width(140);
+                    columns.Bound(c => c.WbsDisplay).Title("WBS Element").Width(200);
+                    columns.Bound(c => c.CertificateNo).Width(120);
+                    columns.Bound(c => c.CertificateDate).Format("{0:MM/dd/yyyy}").Width(115);
+                    columns.Bound(c => c.GrossWorkDoneAmount).Title("Gross Amt").Format("{0:N2}").Width(115);
+                    columns.Bound(c => c.RetentionAmount).Title("Retention").Format("{0:N2}").Width(100);
+                    columns.Bound(c => c.PreviousPaymentsAmount).Title("Previous").Format("{0:N2}").Width(100);
+                    columns.Bound(c => c.NetPayableAmount).Title("Net Payable").Format("{0:N2}").Width(110)
+                           .ClientTemplate("<strong style='color:#0066cc'>#= kendo.format(\"{0:N2}\", NetPayableAmount) #</strong>");
+                    columns.Bound(c => c.Status).Width(95);
+                    columns.Command(c =>
+                    {
+                        c.Edit();
+                        c.Custom("Approve").Text("✓ Approve").Click("approveCertificate");
+                        c.Destroy();
+                    }).Width(230);
+                })
+                .ToolBar(t => { t.Create(); t.Excel(); })
+                .Editable(e => e.Mode(GridEditMode.PopUp)
+                    .Window(w => w.Width(760).Title("Payment Certificate"))
+                    .TemplateName("PaymentCertificateEditor"))
+                .Events(ev => ev.Edit("onGridPopupEdit"))
+                .ClientDetailTemplateId("checklistTemplate")
+                .Pageable(p => p.Refresh(true).PageSizes(true).ButtonCount(5))
+                .Sortable().Filterable().Scrollable(s => s.Height(550))
+                .DataSource(ds => ds
+                    .Ajax()
+                    .ServerOperation(false)
+                    .Model(m =>
+                    {
+                        m.Id(p => p.PaymentCertificateId);
+                        m.Field(p => p.MbDisplay).Editable(false);
+                        m.Field(p => p.WbsDisplay).Editable(false);
+                        m.Field(p => p.CertificateDate).DefaultValue(DateTime.Today);
+                        m.Field(p => p.Status).DefaultValue(PaymentCertificateStatus.Draft);
+                    })
+                    .Read(r => r.Action("PaymentCertificate_Read", "PaymentCertificate").Data("getPcProjectId"))
+                    .Create(c => c.Action("PaymentCertificate_Create", "PaymentCertificate").Data("getPcProjectId"))
+                    .Update(u => u.Action("PaymentCertificate_Update", "PaymentCertificate"))
+                    .Destroy(d => d.Action("PaymentCertificate_Delete", "PaymentCertificate"))
+                    .Sort(s => s.Add(m => m.CertificateDate).Descending())
+                    .PageSize(15)
+                )
+)
+
+@* ── Checklist Detail Hierarchy Row ── *@
+@* ── Checklist Detail Hierarchy Row ── *@
+<script id="checklistTemplate" type="text/kendo-tmpl">
+    @(Html.Kendo().Grid<PaymentCertificateChecklistItem>()
+                        .Name("clGrid_\\#=PaymentCertificateId\\#")
+                        .Columns(cols =>
+                        {
+                            cols.Bound(c => c.ChecklistItem).Title("Checklist Item");
+                            cols.Bound(c => c.IsVerified).Title("Verified").Width(90);
+                            cols.Bound(c => c.VerifiedBy).Width(140);
+                            cols.Bound(c => c.Notes);
+                            cols.Command(c => c.Edit()).Width(90);
+                        })
+                        .ToolBar(t => t.Create())
+                        .Editable(e => e.Mode(GridEditMode.InLine))
+                        .DataSource(ds => ds
+                            .Ajax()
+                            .Model(m => m.Id(p => p.PaymentCertificateChecklistItemId))
+                            // Pass routing parameters via a clean JS function reference
+                            .Read(r => r.Action("Checklist_Read", "PaymentCertificate").Data("getChildGridParams(\\n#=PaymentCertificateId#\\n)"))
+                            .Create(c => c.Action("Checklist_Create", "PaymentCertificate").Data("getChildGridParams(\\n#=PaymentCertificateId#\\n)"))
+                            .Update(u => u.Action("Checklist_Update", "PaymentCertificate"))
+                        )
+                        .ToClientTemplate()
+    )
+</script>
+@* ── Script Management ── *@
+<script>
+
+    // Append this to your existing <script> section
+    function getChildGridParams(parentCertificateId) {
+        return {
+            id: parentCertificateId
+        };
+    }
+    // --- Index Layout Actions & Filter Computations ---
+    function getPcProjectId() {
+        var ddl = $("#pcProjectFilter").data("kendoDropDownList");
+        var v = ddl ? ddl.value() : 0;
+        return { projectInfoId: parseInt(v) || 0 };
+    }
+
+    function onPcProjectChange() {
+        var grid = $("#pcGrid").data("kendoGrid");
+        if (grid) {
+            grid.dataSource.page(1);
+            grid.dataSource.read();
+        }
+    }
+
+    function approveCertificate(e) {
+        e.preventDefault();
+        var row = $(e.target).closest("tr");
+        var grid = $("#pcGrid").data("kendoGrid");
+        var data = grid.dataItem(row);
+
+        if (!confirm("Approve certificate " + data.CertificateNo + "?")) return;
+
+        $.post("/ProjectManagement/PaymentCertificate/Approve", { id: data.PaymentCertificateId }, function (r) {
+            if (!r.success) {
+                alert(r.message);
+                return;
+            }
+            grid.dataSource.read();
+        });
+    }
+
+    // --- Native Grid Edit Popup Callback (Replaces erratic custom window selectors) ---
+    function onGridPopupEdit(e) {
+        var container = e.container;
+
+        // Find Dropdowns cleanly inside this instance's popup modal
+        var pid = container.find("#ProjectInfoId").data("kendoDropDownList");
+        var mbDdl = container.find("#MeasurementBookId").data("kendoDropDownList");
+        var wbsDdl = container.find("#WbsElementId").data("kendoDropDownList");
+
+        if (pid && pid.value()) {
+            if (mbDdl && mbDdl.dataSource.data().length === 0) mbDdl.dataSource.read();
+            if (wbsDdl && wbsDdl.dataSource.data().length === 0) wbsDdl.dataSource.read();
+        }
+
+        // Attach event handlers to drop-downs inside this pop-up instance context
+        if (pid) {
+            pid.bind("change", function () {
+                if (mbDdl) { mbDdl.value(null); mbDdl.dataSource.read(); }
+                if (wbsDdl) { wbsDdl.value(null); wbsDdl.dataSource.read(); }
+            });
+        }
+
+        if (mbDdl) {
+            mbDdl.bind("change", function () {
+                var mbId = mbDdl.value() || 0;
+                if (!mbId) return;
+
+                $.getJSON("/ProjectManagement/ProjectManagementDataProvider/GetMbDetail", { measurementBookId: mbId }, function (mb) {
+                    if (mb && mb.WbsElementId && wbsDdl) {
+                        wbsDdl.dataSource.read().done(function () {
+                            wbsDdl.value(mb.WbsElementId);
+                        });
+                    }
+                });
+            });
+        }
+    }
+
+    // --- Cascading Filter Lookups mapped to Editor Dropdowns ---
+    function getPcEditorMbFilter() {
+        var pid = $("#ProjectInfoId").data("kendoDropDownList");
+        return { projectInfoId: pid ? pid.value() : 0 };
+    }
+
+    function getPcEditorWbsFilter() {
+        var pid = $("#ProjectInfoId").data("kendoDropDownList");
+        return { projectInfoId: pid ? pid.value() : 0 };
+    }
+
+    // --- Calculations ---
+    function recalcPcNet() {
+        var g = $("#GrossWorkDoneAmount").data("kendoNumericTextBox");
+        var r = $("#RetentionAmount").data("kendoNumericTextBox");
+        var p = $("#PreviousPaymentsAmount").data("kendoNumericTextBox");
+        var n = $("#NetPayableAmount").data("kendoNumericTextBox");
+
+        if (!g || !r || !p || !n) return;
+        n.value((g.value() || 0) - (r.value() || 0) - (p.value() || 0));
+        n.trigger("change");
+    }
+
+    $(document).on("change", "#GrossWorkDoneAmount, #RetentionAmount, #PreviousPaymentsAmount", recalcPcNet);
+</script>

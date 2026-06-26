@@ -1,0 +1,330 @@
+@*
+    _PMContextNav.cshtml
+    ─────────────────────────────────────────────────────────────────────────
+    Horizontal "you are here in the project lifecycle" navigation strip.
+
+    Renders above every Project-Management standalone Index page that is
+    scoped to a single project (i.e. every page except Dashboard and
+    ProjectInfo list).
+
+    HOW TO USE:
+        At the top of any PM Index.cshtml (except Dashboard / ProjectInfo):
+
+            @{ Html.RenderPartial("~/Views/Shared/_PMContextNav.cshtml", new ViewDataDictionary { { "ActiveSection", "wbs" } }); }
+
+    ActiveSection values (match data-section attributes below):
+        "initiation" – Project Charter, Project Team
+        "contract"   – Agreement, Payment Schedule, Payment, Payment Certificate, Retention
+        "wbs"        – WBS Elements, WBS Estimates, Cost Baseline, Billing Milestones
+        "schedule"   – Schedule Activities, Resource Calendar, Monthly Plans
+        "control"    – Risk Management, Issue Log, Measurement Book, Resource Requests, Actual Work, Progress Updates
+        "documents"  – Document Repository
+        "closure"    – Project Closure
+    ─────────────────────────────────────────────────────────────────────────
+*@
+@{
+    string activeSection = ViewData["ActiveSection"] as string ?? "";
+    string activePage = ViewData["ActivePage"] as string ?? "";
+}
+
+<div class="pm-context-nav">
+    <!-- Breadcrumb lifecycle strip -->
+    <div class="pm-lifecycle-strip">
+        <a href="@Url.Action("Index","ProjectInfo", new{ area="ProjectManagement" })"
+           class="pm-lifecycle-step @(activeSection==""?"pm-lifecycle-home":"")">
+            <i class="fa fa-folder-open"></i>
+            <span>Projects</span>
+        </a>
+        <span class="pm-lifecycle-arrow"><i class="fa fa-angle-right"></i></span>
+
+        <a href="@Url.Action("Index","ProjectCharter", new{ area="ProjectManagement" })"
+           class="pm-lifecycle-step @(activeSection=="initiation"?"pm-lifecycle-active":"")">
+            <i class="fa fa-rocket"></i>
+            <span>Initiation</span>
+        </a>
+        <span class="pm-lifecycle-arrow"><i class="fa fa-angle-right"></i></span>
+
+        <a href="@Url.Action("Index","ProjectAgreement", new{ area="ProjectManagement" })"
+           class="pm-lifecycle-step @(activeSection=="contract"?"pm-lifecycle-active":"")">
+            <i class="fa fa-file-text-o"></i>
+            <span>Contract &amp; Payments</span>
+        </a>
+        <span class="pm-lifecycle-arrow"><i class="fa fa-angle-right"></i></span>
+
+        <a href="@Url.Action("Index","WbsElement", new{ area="ProjectManagement" })"
+           class="pm-lifecycle-step @(activeSection=="wbs"?"pm-lifecycle-active":"")">
+            <i class="fa fa-sitemap"></i>
+            <span>WBS &amp; Cost</span>
+        </a>
+        <span class="pm-lifecycle-arrow"><i class="fa fa-angle-right"></i></span>
+
+        <a href="@Url.Action("Index","ScheduleActivity", new{ area="ProjectManagement" })"
+           class="pm-lifecycle-step @(activeSection=="schedule"?"pm-lifecycle-active":"")">
+            <i class="fa fa-calendar"></i>
+            <span>Schedule &amp; Plans</span>
+        </a>
+        <span class="pm-lifecycle-arrow"><i class="fa fa-angle-right"></i></span>
+
+        <a href="@Url.Action("Index","RiskManagement", new{ area="ProjectManagement" })"
+           class="pm-lifecycle-step @(activeSection=="control"?"pm-lifecycle-active":"")">
+            <i class="fa fa-shield"></i>
+            <span>Monitoring &amp; Control</span>
+        </a>
+        <span class="pm-lifecycle-arrow"><i class="fa fa-angle-right"></i></span>
+
+        <a href="@Url.Action("Index","ProjectDocument", new{ area="ProjectManagement" })"
+           class="pm-lifecycle-step @(activeSection=="documents"?"pm-lifecycle-active":"")">
+            <i class="fa fa-files-o"></i>
+            <span>Documents</span>
+        </a>
+        <span class="pm-lifecycle-arrow"><i class="fa fa-angle-right"></i></span>
+
+        <a href="@Url.Action("Index","ProjectClosure", new{ area="ProjectManagement" })"
+           class="pm-lifecycle-step @(activeSection=="closure"?"pm-lifecycle-active":"")">
+            <i class="fa fa-flag-checkered"></i>
+            <span>Closure</span>
+        </a>
+        <span class="pm-lifecycle-arrow"><i class="fa fa-angle-right"></i></span>
+
+        <a href="@Url.Action("Index","ProjectSetup", new{ area="ProjectManagement" })"
+           class="pm-lifecycle-step @(activeSection=="setup"?"pm-lifecycle-active":"")">
+            <i class="fa fa-cogs"></i>
+            <span>Setup</span>
+        </a>
+    </div>
+
+    <!-- Section sub-tabs: only shown when inside a section -->
+    @if (activeSection == "initiation")
+    {
+        <ul class="pm-section-tabs">
+            <li class="@(activePage=="ProjectCharter"?"active":"")">
+                <a href="@Url.Action("Index","ProjectCharter", new{ area="ProjectManagement" })">
+                    <i class="fa fa-rocket"></i> Project Charter &amp; Team
+                </a>
+            </li>
+        </ul>
+    }
+    @if (activeSection == "contract")
+    {
+        <ul class="pm-section-tabs">
+            <li class="@(activePage=="Agreement"?"active":"")">
+                <a href="@Url.Action("Index","ProjectAgreement", new{ area="ProjectManagement" })">
+                    <i class="fa fa-handshake-o"></i> Agreement
+                </a>
+            </li>
+            <li class="@(activePage=="PaymentSchedule"?"active":"")">
+                <a href="@Url.Action("Index","ProjectPaymentSchedule", new{ area="ProjectManagement" })">
+                    <i class="fa fa-list-ol"></i> Payment Schedule
+                </a>
+            </li>
+            <li class="@(activePage=="Payment"?"active":"")">
+                <a href="@Url.Action("Index","Payment", new{ area="ProjectManagement" })">
+                    <i class="fa fa-money"></i> Payment Tracking
+                </a>
+            </li>
+            <li class="@(activePage=="PaymentCertificate"?"active":"")">
+                <a href="@Url.Action("Index","PaymentCertificate", new{ area="ProjectManagement" })">
+                    <i class="fa fa-certificate"></i> Payment Certificate
+                </a>
+            </li>
+            <li class="@(activePage=="Retention"?"active":"")">
+                <a href="@Url.Action("Index","Retention", new{ area="ProjectManagement" })">
+                    <i class="fa fa-lock"></i> Retention
+                </a>
+            </li>
+        </ul>
+    }
+    @if (activeSection == "wbs")
+    {
+        <ul class="pm-section-tabs">
+            <li class="@(activePage=="WbsElement"?"active":"")">
+                <a href="@Url.Action("Index","WbsElement", new{ area="ProjectManagement" })">
+                    <i class="fa fa-sitemap"></i> WBS Elements
+                </a>
+            </li>
+            <li class="@(activePage=="WbsEstimate"?"active":"")">
+                <a href="@Url.Action("Index","WbsEstimate", new{ area="ProjectManagement" })">
+                    <i class="fa fa-calculator"></i> WBS Estimates
+                </a>
+            </li>
+            <li class="@(activePage=="CostBaseline"?"active":"")">
+                <a href="@Url.Action("Index","CostBaseline", new{ area="ProjectManagement" })">
+                    <i class="fa fa-balance-scale"></i> Cost Baseline
+                </a>
+            </li>
+            <li class="@(activePage=="BillingMilestone"?"active":"")">
+                <a href="@Url.Action("Index","BillingMilestone", new{ area="ProjectManagement" })">
+                    <i class="fa fa-flag-checkered"></i> Billing Milestones
+                </a>
+            </li>
+        </ul>
+    }
+    @if (activeSection == "schedule")
+    {
+        <ul class="pm-section-tabs">
+            <li class="@(activePage=="ScheduleActivity"?"active":"")">
+                <a href="@Url.Action("Index","ScheduleActivity", new{ area="ProjectManagement" })">
+                    <i class="fa fa-calendar"></i> Schedule Activities
+                </a>
+            </li>
+            <li class="@(activePage=="ResourceCalendar"?"active":"")">
+                <a href="@Url.Action("Index","ResourceCalendar", new{ area="ProjectManagement" })">
+                    <i class="fa fa-calendar-check-o"></i> Resource Calendar
+                </a>
+            </li>
+            <li class="@(activePage=="MonthlyPlan"?"active":"")">
+                <a href="@Url.Action("Index","MonthlyPlan", new{ area="ProjectManagement" })">
+                    <i class="fa fa-calendar-o"></i> Monthly Plans
+                </a>
+            </li>
+        </ul>
+    }
+    @if (activeSection == "control")
+    {
+        <ul class="pm-section-tabs">
+            <li class="@(activePage=="RiskManagement"?"active":"")">
+                <a href="@Url.Action("Index","RiskManagement", new{ area="ProjectManagement" })">
+                    <i class="fa fa-shield"></i> Risk Management
+                </a>
+            </li>
+            <li class="@(activePage=="IssueLog"?"active":"")">
+                <a href="@Url.Action("Index","IssueLog", new{ area="ProjectManagement" })">
+                    <i class="fa fa-exclamation-triangle"></i> Issue Log
+                </a>
+            </li>
+            <li class="@(activePage=="MeasurementBook"?"active":"")">
+                <a href="@Url.Action("Index","MeasurementBook", new{ area="ProjectManagement" })">
+                    <i class="fa fa-book"></i> Measurement Book
+                </a>
+            </li>
+            <li class="@(activePage=="ResourceRequest"?"active":"")">
+                <a href="@Url.Action("Index","ResourceRequest", new{ area="ProjectManagement" })">
+                    <i class="fa fa-cubes"></i> Resource Requests
+                </a>
+            </li>
+            <!-- ★★★ ACTUAL WORK ADDED HERE ★★★ -->
+            <li class="@(activePage=="ActualWork"?"active":"")">
+                <a href="@Url.Action("Index","ActualWork", new{ area="ProjectManagement" })">
+                    <i class="fa fa-pencil-square-o"></i> Actual Work
+                </a>
+            </li>
+            <!-- ★★★ PROGRESS UPDATE ADDED HERE ★★★ -->
+            <li class="@(activePage=="ProgressUpdate"?"active":"")">
+                <a href="@Url.Action("Index","ProgressUpdate", new{ area="ProjectManagement" })">
+                    <i class="fa fa-bar-chart"></i> Progress Updates
+                </a>
+            </li>
+        </ul>
+    }
+    @if (activeSection == "documents")
+    {
+        <ul class="pm-section-tabs">
+            <li class="@(activePage=="ProjectDocument"?"active":"")">
+                <a href="@Url.Action("Index","ProjectDocument", new{ area="ProjectManagement" })">
+                    <i class="fa fa-files-o"></i> Document Repository
+                </a>
+            </li>
+        </ul>
+    }
+</div>
+
+<style>
+    /* ── PM Lifecycle Navigation ───────────────────────────────────────────── */
+    .pm-context-nav {
+        margin-bottom: 18px;
+        border-bottom: 1px solid #d0d5dd;
+        padding-bottom: 0;
+    }
+
+    /* Lifecycle strip – the horizontal pipeline showing project phases */
+    .pm-lifecycle-strip {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 2px;
+        padding: 8px 0 6px;
+        background: #f8f9fb;
+        border-radius: 4px 4px 0 0;
+        padding-left: 10px;
+        border: 1px solid #e2e6ea;
+        border-bottom: none;
+    }
+
+    .pm-lifecycle-step {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 12px;
+        border-radius: 3px;
+        font-size: 12px;
+        color: #555;
+        text-decoration: none;
+        transition: background 0.15s, color 0.15s;
+        white-space: nowrap;
+    }
+
+        .pm-lifecycle-step:hover {
+            background: #e9ecef;
+            color: #333;
+            text-decoration: none;
+        }
+
+        .pm-lifecycle-step.pm-lifecycle-active {
+            background: #2a74d0;
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .pm-lifecycle-step.pm-lifecycle-home {
+            font-weight: 600;
+            color: #2a74d0;
+        }
+
+    .pm-lifecycle-arrow {
+        color: #aaa;
+        font-size: 13px;
+        padding: 0 2px;
+    }
+
+    /* Section sub-tabs – the horizontal tabs within the active section */
+    .pm-section-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        list-style: none;
+        margin: 0;
+        padding: 0 10px;
+        background: #fff;
+        border: 1px solid #e2e6ea;
+        border-top: none;
+        border-bottom: 2px solid #2a74d0;
+    }
+
+        .pm-section-tabs li {
+            margin: 0;
+        }
+
+            .pm-section-tabs li a {
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                padding: 8px 16px;
+                font-size: 13px;
+                color: #555;
+                text-decoration: none;
+                border-bottom: 3px solid transparent;
+                margin-bottom: -2px;
+                transition: color 0.15s, border-color 0.15s;
+            }
+
+                .pm-section-tabs li a:hover {
+                    color: #2a74d0;
+                    text-decoration: none;
+                    border-bottom-color: #6daae8;
+                }
+
+            .pm-section-tabs li.active a {
+                color: #2a74d0;
+                font-weight: 600;
+                border-bottom-color: #2a74d0;
+            }
+</style>

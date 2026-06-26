@@ -1,0 +1,79 @@
+@using ExceedERP.Core.Localization
+@using ExceedERP.Core.Domain.ProjectManagement
+
+@{
+    Html.RenderPartial("~/Views/Shared/_PMContextNav.cshtml", new ViewDataDictionary { { "ActiveSection", "documents" }, { "ActivePage", "ProjectDocument" } });
+}
+
+@Html.Hidden("projectIdHidden", ViewData["ProjectId"] ?? 0)
+
+@(Html.Kendo().Grid<ProjectDocument>()
+        .Name("projectDocumentGrid")
+        .Columns(columns =>
+        {
+            columns.Bound(c => c.ProjectInfoId).Hidden();
+            columns.Bound(c => c.DocumentTitle).Width(180);
+            columns.Bound(c => c.Category).Width(150);
+            columns.Bound(c => c.FileName).Width(160);
+            columns.Bound(c => c.CurrentVersionNo).Title("Ver.").Width(70);
+            columns.Bound(c => c.UploadedBy).Width(140);
+            columns.Bound(c => c.UploadedDate).Format("{0:MM/dd/yyyy}").Width(120);
+            columns.Bound(c => c.Status).Width(130);
+            columns.Bound(c => c.ApprovedBy).Width(140);
+            columns.Bound(c => c.RetentionUntilDate).Format("{0:MM/dd/yyyy}").Width(130);
+            columns.Command(command => { command.Edit(); command.Destroy(); }).Width(180);
+        })
+        .ToolBar(toolbar =>
+        {
+            toolbar.Create().Text(Resources.ActionButton_AddNewRecord);
+            toolbar.Excel();
+        })
+        .Editable(editable => editable
+            .Mode(GridEditMode.PopUp)
+            .TemplateName("ProjectDocumentEditor")
+            .Window(w => w.Title("Project Document").Width(550))
+        )
+        .Sortable()
+        .Filterable()
+        .Pageable(p => p.Refresh(true).PageSizes(true))
+        .Scrollable(s => s.Height(550))
+        .DataSource(dataSource => dataSource
+            .Ajax()
+            .PageSize(25)
+            .Model(model =>
+            {
+                model.Id(p => p.ProjectDocumentId);
+                model.Field(p => p.CurrentVersionNo).Editable(false);
+                model.Field(p => p.UploadedBy).Editable(false);
+                model.Field(p => p.UploadedDate).Editable(false);
+                model.Field(p => p.Status).Editable(false);
+                model.Field(p => p.ApprovedBy).Editable(false);
+            })
+            .Read(read => read.Action("ProjectDocument_Read", "ProjectDocument").Data("getProjectIdFromContext"))
+            .Create(create => create.Action("ProjectDocument_Create", "ProjectDocument"))
+            .Update(update => update.Action("ProjectDocument_Update", "ProjectDocument"))
+            .Destroy(destroy => destroy.Action("ProjectDocument_Destroy", "ProjectDocument"))
+        )
+)
+
+<script>
+    function getProjectIdFromContext() {
+        var projectId = $("#projectIdHidden").val();
+        return { id: projectId ? parseInt(projectId) : 0 };
+    }
+
+    // Uploading a new revision (calls /ProjectDocument/NewVersion) and approving
+    // (calls /ProjectDocument/Approve) are typically wired to custom toolbar buttons
+    // or row template buttons - left as simple posts here for you to attach to UI:
+    function uploadNewVersion(id, filePath, changeNotes) {
+        $.post("/ProjectManagement/ProjectDocument/NewVersion", { id: id, filePath: filePath, changeNotes: changeNotes }, function () {
+            $("#projectDocumentGrid").data("kendoGrid").dataSource.read();
+        });
+    }
+
+    function approveDocument(id) {
+        $.post("/ProjectManagement/ProjectDocument/Approve", { id: id }, function () {
+            $("#projectDocumentGrid").data("kendoGrid").dataSource.read();
+        });
+    }
+</script>

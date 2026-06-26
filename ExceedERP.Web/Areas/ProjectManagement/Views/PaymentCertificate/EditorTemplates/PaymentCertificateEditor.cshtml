@@ -1,0 +1,146 @@
+@model ExceedERP.Web.Areas.ProjectManagement.Controllers.PaymentCertificateViewModel
+
+<div style="padding:10px 15px">
+    @Html.HiddenFor(m => m.PaymentCertificateId)
+    @Html.HiddenFor(m => m.Status)
+    @Html.HiddenFor(m => m.PreparedBy)
+    @Html.HiddenFor(m => m.ApprovedBy)
+    @Html.HiddenFor(m => m.ApprovedDate)
+
+    @* Row 1: Project *@
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-9">
+            <div class="form-group">
+                <div class="k-label">Project <span style="color:red">*</span></div>
+                <div>
+                    @(Html.Kendo().DropDownListFor(m => m.ProjectInfoId)
+                                .OptionLabel("Select project...")
+                                .DataTextField("ProjectName")
+                                .DataValueField("ProjectInfoId")
+                                .DataSource(d => d.Read(r =>
+                                    r.Action("GetAllProjectInfos", "ProjectManagementDataProvider", new { Area = "ProjectManagement" })
+                                     .Data("sendForgery")))
+                                .Filter(FilterType.Contains)
+                                .ValuePrimitive(true)
+                                .Events(e => e.Change("onPcEditorProjectChanged"))
+                                .HtmlAttributes(new { style = "width:100%" }))
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* Row 2: Measurement Book (cascades from Project) → WBS auto-fills from MB *@
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-5">
+            <div class="form-group">
+                <div class="k-label">Measurement Book</div>
+                <div>
+                    @(Html.Kendo().DropDownListFor(m => m.MeasurementBookId)
+                                .OptionLabel("-- Select MB --")
+                                .DataTextField("Display")
+                                .DataValueField("MeasurementBookId")
+                                .DataSource(d => d.Read(r =>
+                                    r.Action("GetMbByProject", "ProjectManagementDataProvider", new { Area = "ProjectManagement" })
+                                     .Data("getPcEditorMbFilter")))
+                                .Filter(FilterType.Contains)
+                                .ValuePrimitive(true)
+                                .AutoBind(false)
+                                .Events(e => e.Change("onPcEditorMbChanged"))
+                                .HtmlAttributes(new { style = "width:100%" }))
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">WBS Element <small class="text-muted">(from MB)</small></div>
+                <div>
+                    @(Html.Kendo().DropDownListFor(m => m.WbsElementId)
+                                .OptionLabel("-- auto / override --")
+                                .DataTextField("Display")
+                                .DataValueField("WbsElementId")
+                                .DataSource(d => d.Read(r =>
+                                    r.Action("GetWbsByProject", "ProjectManagementDataProvider", new { Area = "ProjectManagement" })
+                                     .Data("getPcEditorWbsFilter")))
+                                .Filter(FilterType.Contains)
+                                .ValuePrimitive(true)
+                                .AutoBind(false)
+                                .HtmlAttributes(new { style = "width:100%" }))
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* Row 3: Certificate No + Date *@
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">Certificate No</div>
+                <div>@(Html.Kendo().TextBoxFor(m => m.CertificateNo).HtmlAttributes(new { style = "width:100%", placeholder = "Auto-generated if blank" }))</div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">Certificate Date</div>
+                <div>@(Html.Kendo().DatePickerFor(m => m.CertificateDate).Format("yyyy-MM-dd").HtmlAttributes(new { style = "width:100%" }))</div>
+            </div>
+        </div>
+    </div>
+
+    @* Row 4: Gross + Retention + Previous *@
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-3">
+            <div class="form-group">
+                <div class="k-label">Gross Amount</div>
+                <div>@(Html.Kendo().NumericTextBoxFor(m => m.GrossWorkDoneAmount).Format("N2").Min(0).HtmlAttributes(new { style = "width:100%", @class = "pc-calc" }))</div>
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div class="form-group">
+                <div class="k-label">Retention</div>
+                <div>@(Html.Kendo().NumericTextBoxFor(m => m.RetentionAmount).Format("N2").Min(0).HtmlAttributes(new { style = "width:100%", @class = "pc-calc" }))</div>
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div class="form-group">
+                <div class="k-label">Previous Payments</div>
+                <div>@(Html.Kendo().NumericTextBoxFor(m => m.PreviousPaymentsAmount).Format("N2").Min(0).HtmlAttributes(new { style = "width:100%", @class = "pc-calc" }))</div>
+            </div>
+        </div>
+    </div>
+
+    @* Row 5: Net Payable (read-only computed) *@
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label" style="color:#0066cc;font-weight:600">Net Payable <small class="text-muted">(auto)</small></div>
+                <div>
+                    @(Html.Kendo().NumericTextBoxFor(m => m.NetPayableAmount)
+                               .Format("N2").Enable(false)
+                               .HtmlAttributes(new { style = "width:100%;background:#eef4ff;font-weight:bold" }))
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="form-group">
+            <div class="k-label">Contract Rate Reference</div>
+            <div>@(Html.Kendo().TextBoxFor(m => m.ContractRateReference).HtmlAttributes(new { style = "width:100%" }))</div>
+        </div>
+    </div>
+</div>
+
+@* Row 6: Remarks *@
+<div class="row">
+    <div class="col-sm-1"></div>
+    <div class="col-sm-9">
+        <div class="form-group">
+            <div class="k-label">Remarks</div>
+            <div>@Html.TextAreaFor(m => m.Remarks, new { rows = 2, @class = "k-textbox", style = "width:100%" })</div>
+        </div>
+    </div>
+</div>
+</div>

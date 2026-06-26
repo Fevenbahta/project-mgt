@@ -1,0 +1,297 @@
+﻿@model ExceedERP.Core.Domain.ProjectManagement.ProjectTeamMember
+
+<div class="modern-editor">
+    <div class="editor-header">
+        <h2>Team Member Details</h2>
+        <p class="text-muted">Allocate personnel resources and assign operational roles</p>
+    </div>
+
+    <div class="form-section">
+        <h3>Member Information</h3>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.EmployeeId, new { @class = "control-label required" })
+                    @(Html.Kendo().DropDownListFor(m => m.EmployeeId)
+                                .DataTextField("FullName")
+                                .DataValueField("EmployeeId")
+                                .OptionLabel("-- Select Employee --")
+                                .BindTo(new List<SelectListItem>
+                                {
+                                        new SelectListItem { Text = "John Doe - Project Manager", Value = "1" },
+                                        new SelectListItem { Text = "Jane Smith - Senior Developer", Value = "2" },
+                                        new SelectListItem { Text = "Mike Johnson - Developer", Value = "3" },
+                                        new SelectListItem { Text = "Sarah Williams - Designer", Value = "4" },
+                                        new SelectListItem { Text = "David Brown - QA Engineer", Value = "5" },
+                                        new SelectListItem { Text = "Lisa Davis - Business Analyst", Value = "6" },
+                                        new SelectListItem { Text = "Robert Wilson - Technical Writer", Value = "7" },
+                                        new SelectListItem { Text = "Emily Martinez - Team Lead", Value = "8" },
+                                        new SelectListItem { Text = "James Taylor - Senior Developer", Value = "9" },
+                                        new SelectListItem { Text = "Maria Garcia - Developer", Value = "10" }
+                                })
+                                .HtmlAttributes(new { style = "width:100%" })
+                    )
+                    @Html.ValidationMessageFor(m => m.EmployeeId, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.ProjectRole, new { @class = "control-label required" })
+                    @(Html.Kendo().DropDownListFor(m => m.ProjectRole)
+                                .BindTo(new List<SelectListItem>
+                                {
+                                        new SelectListItem { Text = "Project Manager", Value = "Project Manager" },
+                                        new SelectListItem { Text = "Team Lead", Value = "Team Lead" },
+                                        new SelectListItem { Text = "Senior Developer", Value = "Senior Developer" },
+                                        new SelectListItem { Text = "Developer", Value = "Developer" },
+                                        new SelectListItem { Text = "Junior Developer", Value = "Junior Developer" },
+                                        new SelectListItem { Text = "Designer", Value = "Designer" },
+                                        new SelectListItem { Text = "QA Engineer", Value = "QA Engineer" },
+                                        new SelectListItem { Text = "Business Analyst", Value = "Business Analyst" },
+                                        new SelectListItem { Text = "Technical Writer", Value = "Technical Writer" },
+                                        new SelectListItem { Text = "Support Engineer", Value = "Support Engineer" }
+                                })
+                                .OptionLabel("-- Select Role --")
+                                .HtmlAttributes(new { style = "width:100%" })
+                    )
+                    @Html.ValidationMessageFor(m => m.ProjectRole, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.Department, new { @class = "control-label" })
+                    @(Html.Kendo().DropDownListFor(m => m.Department)
+                                .BindTo(new List<SelectListItem>
+                                {
+                                        new SelectListItem { Text = "Information Technology", Value = "IT" },
+                                        new SelectListItem { Text = "Human Resources", Value = "HR" },
+                                        new SelectListItem { Text = "Finance", Value = "Finance" },
+                                        new SelectListItem { Text = "Operations", Value = "Operations" },
+                                        new SelectListItem { Text = "Marketing", Value = "Marketing" },
+                                        new SelectListItem { Text = "Sales", Value = "Sales" },
+                                        new SelectListItem { Text = "Research & Development", Value = "R&D" }
+                                })
+                                .OptionLabel("-- Select Department --")
+                                .HtmlAttributes(new { style = "width:100%" })
+                    )
+                    @Html.ValidationMessageFor(m => m.Department, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-section">
+        <h3>Schedule & Allocation</h3>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.AllocationPercent, new { @class = "control-label required" })
+                    @(Html.Kendo().NumericTextBoxFor(m => m.AllocationPercent)
+                                .Format("{0:N0}")
+                                .Min(0)
+                                .Max(100)
+                                .Step(5)
+                                .Value(0)
+                                .HtmlAttributes(new { style = "width:100%" })
+                    )
+                    @Html.ValidationMessageFor(m => m.AllocationPercent, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.StartDate, new { @class = "control-label required" })
+                    @(Html.Kendo().DatePickerFor(m => m.StartDate)
+                                .HtmlAttributes(new { style = "width:100%" })
+                                .Format("MM/dd/yyyy")
+                                .ParseFormats(new string[] { "MM/dd/yyyy" })
+                    )
+                    @Html.ValidationMessageFor(m => m.StartDate, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.EndDate, new { @class = "control-label" })
+                    @(Html.Kendo().DatePickerFor(m => m.EndDate)
+                                .HtmlAttributes(new { style = "width:100%" })
+                                .Format("MM/dd/yyyy")
+                                .ParseFormats(new string[] { "MM/dd/yyyy" })
+                    )
+                    @Html.ValidationMessageFor(m => m.EndDate, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group margin-top-md">
+                    <div class="modern-toggle">
+                        @Html.Kendo().CheckBoxFor(m => m.IsActive).Label("Set this member profile status to active")
+                        @Html.ValidationMessageFor(m => m.IsActive, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @Html.HiddenFor(m => m.ProjectTeamMemberId)
+    @Html.HiddenFor(m => m.ProjectInfoId)
+    @Html.HiddenFor(m => m.DateCreated)
+    @Html.HiddenFor(m => m.LastModified)
+    @Html.HiddenFor(m => m.CreatedBy)
+    @Html.HiddenFor(m => m.ModifiedBy)
+</div>
+
+
+<style>
+    /* Global Typography & Panel Container */
+    .modern-editor {
+        padding: 24px;
+        background: #ffffff;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    .editor-header {
+        margin-bottom: 32px;
+    }
+    .editor-header h2 {
+        color: #1e293b;
+        font-size: 22px;
+        font-weight: 600;
+        margin: 0 0 6px 0;
+    }
+    .editor-header .text-muted {
+        color: #64748b;
+        font-size: 14px;
+        margin: 0;
+    }
+
+    /* Section Separators */
+    .form-section {
+        margin-bottom: 28px;
+    }
+    .form-section h3 {
+        color: #0f172a;
+        font-size: 15px;
+        font-weight: 600;
+        margin: 0 0 16px 0;
+        padding-bottom: 6px;
+        border-bottom: 1px solid #f1f5f9;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* Standard Inputs Framework */
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .control-label {
+        font-weight: 500;
+        display: block;
+        margin-bottom: 8px;
+        color: #334155;
+        font-size: 13px;
+    }
+    .control-label.required:after {
+        content: " *";
+        color: #ef4444;
+    }
+
+    .form-control {
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        padding: 10px 14px;
+        font-size: 14px;
+        color: #1e293b;
+        height: auto;
+        width: 100%;
+        background: #ffffff;
+        box-shadow: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .form-control:focus {
+        border-color: #3b82f6;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    }
+    textarea.form-control {
+        resize: vertical;
+        min-height: 80px;
+    }
+
+    /* Kendo Elements Styling Modernization */
+    .k-dropdown, .k-datepicker, .k-numerictextbox {
+        border-radius: 6px !important;
+    }
+    .k-dropdown-wrap, .k-picker-wrap, .k-numeric-wrap {
+        border-color: #cbd5e1 !important;
+        background: #ffffff !important;
+        box-shadow: none !important;
+        padding: 2px 0 !important;
+    }
+    .k-dropdown-wrap .k-input, .k-picker-wrap .k-input, .k-numeric-wrap .k-input {
+        padding: 8px 12px !important;
+        height: auto !important;
+        color: #1e293b !important;
+    }
+    .k-dropdown-wrap.k-state-focused, .k-picker-wrap.k-state-focused, .k-numeric-wrap.k-state-focused {
+        border-color: #3b82f6 !important;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15) !important;
+    }
+
+    /* Layout Utility helpers */
+    .margin-top-md {
+        margin-top: 12px;
+    }
+    .modern-toggle {
+        padding: 6px 0;
+    }
+    .text-danger {
+        color: #ef4444;
+        font-size: 12px;
+        margin-top: 6px;
+        display: block;
+    }
+
+    /* Modal Context Styling Overrides (Native Named Buttons Styling) */
+    .k-window-titlebar {
+        background: #ffffff !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+        padding: 16px 24px !important;
+    }
+    .k-window-title {
+        color: #0f172a !important;
+        font-weight: 600 !important;
+        font-size: 16px !important;
+    }
+    .k-edit-form-container {
+        width: 100% !important;
+        max-width: 780px;
+        padding: 0 !important;
+    }
+
+    /* Ensuring Window Action Buttons use structured plain text layout clearly */
+    .k-edit-buttons {
+        background: #f8fafc !important;
+        border-top: 1px solid #e2e8f0 !important;
+        padding: 16px 24px !important;
+        text-align: right;
+    }
+    .k-edit-buttons .k-button {
+        padding: 8px 18px !important;
+        font-weight: 500 !important;
+        border-radius: 6px !important;
+        font-size: 14px !important;
+    }
+    .k-edit-buttons .k-primary {
+        background: #3b82f6 !important;
+        border-color: #3b82f6 !important;
+        color: #ffffff !important;
+    }
+
+    @@media (max-width: 768px) {
+        .modern-editor { padding: 16px; }
+    }
+</style>

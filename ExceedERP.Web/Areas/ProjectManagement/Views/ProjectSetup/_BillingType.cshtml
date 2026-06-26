@@ -1,0 +1,34 @@
+@using ExceedERP.Core.Domain.ProjectManagement.Setup
+<div class="setup-tab-content">
+    <p class="text-muted">Billing types with associated GL account codes .</p>
+    @(Html.Kendo().Grid<BillingTypeLookup>()
+                .Name("gridBillingType")
+                .Columns(columns =>
+                {
+                    columns.Bound(c => c.BillingTypeCode).Width(120).Title("Code");
+                    columns.Bound(c => c.Description).Width(200);
+                    columns.Bound(c => c.AssetAccountCode).Width(120).Title("Asset Acct");
+                    columns.Bound(c => c.RevenueAccountCode).Width(120).Title("Revenue Acct");
+                    columns.Bound(c => c.RetentionAccountCode).Width(130).Title("Retention Acct");
+                    columns.Bound(c => c.CostAccountCode).Width(120).Title("Cost Acct");
+                    columns.Bound(c => c.IsActive).Width(70).Title("Active");
+                    columns.Command(c => { c.Edit(); c.Destroy(); }).Width(180);
+                })
+                .ToolBar(t => { t.Create(); t.Excel(); })
+                .Scrollable(s => s.Height(400))
+                .Sortable().Filterable()
+                .Editable(e => e.Mode(GridEditMode.PopUp)
+                    .TemplateName("BillingTypeLookupEditor")
+                    .Window(w => w.Width(640).Title("Billing Type")))
+                .Pageable(p => p.Refresh(true).PageSizes(true))
+                .DataSource(ds => ds.Ajax()
+                    .Events(ev => ev.Error("error_handler(\"gridBillingType\")"))
+                    .ServerOperation(false)
+                    .Model(m => m.Id(p => p.BillingTypeLookupId))
+                    .Read(r => r.Action("BillingType_Read", "ProjectSetup"))
+                    .Create(r => r.Action("BillingType_Create", "ProjectSetup"))
+                    .Update(r => r.Action("BillingType_Update", "ProjectSetup"))
+                    .Destroy(r => r.Action("BillingType_Destroy", "ProjectSetup"))
+                    .PageSize(10))
+    )
+</div>

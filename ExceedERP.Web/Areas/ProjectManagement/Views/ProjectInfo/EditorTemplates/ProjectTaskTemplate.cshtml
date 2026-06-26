@@ -1,0 +1,268 @@
+﻿@model ExceedERP.Core.Domain.ProjectManagement.ProjectTask
+
+@using ExceedERP.Core.Domain.ProjectManagement
+
+
+@Html.HiddenFor(model => model.ProjectTaskId)
+
+
+
+<div class="project-popup-form">
+
+
+    <div class="row">
+
+
+        <div class="col-sm-6">
+
+            <div class="form-group">
+
+                @Html.LabelFor(m => m.TaskName)
+
+
+                @(Html.Kendo().TextBoxFor(m => m.TaskName)
+                            .HtmlAttributes(new
+                            {
+                                style = "width:100%"
+                            })
+                )
+
+
+            </div>
+
+        </div>
+
+
+
+        <div class="col-sm-6">
+
+            <div class="form-group">
+
+
+                @Html.LabelFor(m => m.TaskCode)
+
+
+                @(Html.Kendo().TextBoxFor(m => m.TaskCode)
+                            .HtmlAttributes(new
+                            {
+                                style = "width:100%"
+                            })
+                )
+
+
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+
+
+
+    <div class="row">
+
+
+        <div class="col-sm-6">
+
+
+            <div class="form-group">
+
+
+                @Html.LabelFor(m => m.TaskStartDate)
+
+
+
+                @(Html.Kendo().DatePickerFor(m => m.TaskStartDate)
+
+                            .Format("yyyy-MM-dd")
+
+                            .HtmlAttributes(new
+                            {
+                                style = "width:100%"
+                            })
+
+                )
+
+
+
+            </div>
+
+
+        </div>
+
+
+
+
+        <div class="col-sm-6">
+
+
+            <div class="form-group">
+
+
+                @Html.LabelFor(m => m.TaskEndDate)
+
+
+
+                @(Html.Kendo().DatePickerFor(m => m.TaskEndDate)
+
+                            .Format("yyyy-MM-dd")
+
+                            .HtmlAttributes(new
+                            {
+                                style = "width:100%"
+                            })
+
+                )
+
+
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+
+
+
+
+
+    <div class="row">
+
+
+        <div class="col-sm-6">
+
+
+            <div class="form-group">
+
+
+                @Html.LabelFor(m => m.EmployeeId)
+
+
+
+                @(Html.Kendo().DropDownListFor(m => m.EmployeeId)
+
+                            .OptionLabel("--Select Employee--")
+
+                            .DataTextField("FullName")
+
+                            .DataValueField("EmployeeId")
+
+
+                            .DataSource(source =>
+                            {
+                                source.Read(read =>
+                                {
+                                    read.Action(
+                                        "GetEmployees",
+                                        "ProjectTask"
+                                    );
+                                });
+
+                            })
+
+
+                            .Filter(FilterType.Contains)
+
+
+                            .HtmlAttributes(new
+                            {
+                                style = "width:100%"
+                            })
+
+                )
+
+
+            </div>
+
+
+        </div>
+
+
+
+    </div>
+
+
+
+
+
+
+
+
+    <div class="row">
+
+
+        <div class="col-sm-12">
+
+
+            <div class="form-group">
+
+
+                @Html.LabelFor(m => m.TaskDescription)
+
+
+
+                @Html.TextAreaFor(m => m.TaskDescription,
+                    new
+                    {
+                        @class = "form-control",
+                        style = "width:100%;height:120px;"
+                    })
+
+
+
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+
+
+</div>
+
+
+
+
+
+
+<style>
+
+
+    .project-popup-form {
+        padding: 15px;
+    }
+
+
+
+        .project-popup-form .row {
+            margin-bottom: 15px;
+        }
+
+
+
+        .project-popup-form label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+
+
+    .k-edit-form-container {
+        width: 100% !important;
+    }
+
+
+
+    .k-textbox,
+    .k-datepicker,
+    .k-dropdown {
+        width: 100% !important;
+    }
+</style>

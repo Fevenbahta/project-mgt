@@ -1,0 +1,6 @@
+﻿@(Html.Kendo().DropDownListFor(model => model)
+              .DataTextField("TaskName")
+              .DataValueField("ProjectTaskId")
+              .OptionLabel(" --Select--")
+              .DataSource(d => d.Read(r => r.Action("GetProjectTasks", "ProjectTask").Data("sendForgery")
+              .Data("filterProjects"))))

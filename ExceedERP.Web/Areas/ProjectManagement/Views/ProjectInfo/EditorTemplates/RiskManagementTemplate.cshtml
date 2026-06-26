@@ -1,0 +1,394 @@
+@model ExceedERP.Core.Domain.ProjectManagement.RiskManagement
+@using ExceedERP.Helpers.Common
+
+
+<div class="row">
+
+    <div class="col-sm-1">
+        @Html.HiddenFor(model => model.RiskManagementId)
+
+        @* project comes from parent project grid *@
+        @Html.HiddenFor(model => model.ProjectInfoId)
+    </div>
+
+
+    <div class="col-sm-4">
+        <div class="form-group">
+
+            <div class="k-label">
+                @(Html.LabelFor(model => model.Risk))
+            </div>
+
+            <div>
+                @(Html.Kendo().TextBoxFor(model => model.Risk))
+            </div>
+
+        </div>
+    </div>
+
+
+</div>
+
+
+
+<div class="row">
+
+
+    <div class="col-sm-1"></div>
+
+
+    <div class="col-sm-4">
+
+        <div class="form-group">
+
+            <div class="k-label">
+                @(Html.LabelFor(model => model.RiskCategoryLookupId))
+            </div>
+
+
+            <div>
+
+                @(Html.Kendo().DropDownListFor(model => model.RiskCategoryLookupId)
+
+                            .Name("RiskCategoryLookupId")
+
+                            .OptionLabel("--Select--")
+
+                            .DataTextField("Description")
+
+                            .DataValueField("RiskCategoryLookupId")
+
+                            .BindTo(
+                                (System.Collections.IEnumerable)
+                                ViewData["RiskCategoryLookups"]
+                            )
+
+                            .Filter(FilterType.Contains)
+
+                            .ValuePrimitive(true)
+
+                )
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+
+</div>
+
+
+
+
+
+<div class="row">
+
+
+    <div class="col-sm-1"></div>
+
+
+    <div class="col-sm-4">
+
+
+        <div class="form-group">
+
+
+            <div class="k-label">
+
+                @(Html.LabelFor(model => model.EmployeeId))
+
+            </div>
+
+
+            <div>
+
+                @(Html.Kendo().TextBoxFor(model => model.EmployeeId))
+
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+
+
+
+
+    <div class="col-sm-4">
+
+
+        <div class="form-group">
+
+
+            <div class="k-label">
+
+                @(Html.LabelFor(model => model.RiskStartDate))
+
+            </div>
+
+
+            <div>
+
+                @(Html.Kendo().DatePickerFor(model => model.RiskStartDate)
+                            .Value(DateTime.Now)
+                )
+
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+
+</div>
+
+
+
+
+
+<div class="row">
+
+
+    <div class="col-sm-1"></div>
+
+
+    <div class="col-sm-4">
+
+
+        <div class="form-group">
+
+
+            <div class="k-label">
+
+                @(Html.LabelFor(model => model.RiskEndDate))
+
+            </div>
+
+
+            <div>
+
+                @(Html.Kendo().DatePickerFor(model => model.RiskEndDate)
+                            .Value(DateTime.Now)
+                )
+
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+
+</div>
+
+
+
+
+
+<div class="row">
+
+
+    <div class="col-sm-1"></div>
+
+
+    <div class="col-sm-4">
+
+
+        <div class="form-group">
+
+
+            <div class="k-label">
+
+                @(Html.LabelFor(model => model.RiskStatus))
+
+            </div>
+
+
+            <div>
+
+
+                @(Html.Kendo().DropDownListFor(model => model.RiskStatus)
+
+                            .DataTextField("Text")
+
+                            .DataValueField("Value")
+
+
+                            .BindTo(
+
+                                ExceedERP.Helpers.Common.EnumExtension
+                                .EnumToSelectList(
+                                    typeof(
+                                        ExceedERP.Core.Domain.ProjectManagement.RiskStatuses
+                                    )
+                                )
+
+                            )
+
+
+                            .ValuePrimitive(true)
+
+                )
+
+
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+
+</div>
+
+
+
+
+
+
+
+<div class="row">
+
+
+    <div class="col-sm-1"></div>
+
+
+    <div class="col-sm-8">
+
+
+        <div class="form-group">
+
+
+            <div class="k-label">
+
+                @(Html.LabelFor(model => model.MitigationPlan))
+
+            </div>
+
+
+            <div>
+
+
+                @Html.TextAreaFor(
+                    model => model.MitigationPlan,
+                    new
+                    {
+                        rows = 3,
+                        @class = "k-textbox",
+                        style="width:100%"
+                    })
+
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+
+</div>
+
+
+
+
+
+
+<div class="row">
+
+
+    <div class="col-sm-1"></div>
+
+
+    <div class="col-sm-8">
+
+
+        <div class="form-group">
+
+
+            <div class="k-label">
+
+                @(Html.LabelFor(model => model.ContigencyPlan))
+
+            </div>
+
+
+            <div>
+
+
+                @Html.TextAreaFor(
+                    model => model.ContigencyPlan,
+                    new
+                    {
+                        rows = 3,
+                        @class = "k-textbox",
+                        style="width:100%"
+                    })
+
+
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+
+</div>
+
+
+
+
+
+
+<div class="row">
+
+
+    <div class="col-sm-1"></div>
+
+
+    <div class="col-sm-8">
+
+
+        <div class="form-group">
+
+
+            <div class="k-label">
+
+                @(Html.LabelFor(model => model.RiskSummary))
+
+            </div>
+
+
+            <div>
+
+
+                @Html.TextAreaFor(
+                    model => model.RiskSummary,
+                    new
+                    {
+                        rows = 3,
+                        @class = "k-textbox",
+                        style="width:100%"
+                    })
+
+
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+
+</div>

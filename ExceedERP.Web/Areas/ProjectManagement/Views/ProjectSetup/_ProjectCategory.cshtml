@@ -1,0 +1,30 @@
+@using ExceedERP.Core.Domain.ProjectManagement.Setup
+<div class="setup-tab-content">
+    <p class="text-muted">Project Categories .</p>
+    @(Html.Kendo().Grid<ProjectCategory>()
+                .Name("gridProjectCategory")
+                .Columns(columns =>
+                {
+                    columns.Bound(c => c.CategoryCode).Width(140).Title("Code");
+                    columns.Bound(c => c.Description).Width(280);
+                    columns.Bound(c => c.IsActive).Width(80).Title("Active");
+                    columns.Command(c => { c.Edit(); c.Destroy(); }).Width(180);
+                })
+                .ToolBar(t => { t.Create(); t.Excel(); })
+                .Scrollable(s => s.Height(400))
+                .Sortable().Filterable()
+                .Editable(e => e.Mode(GridEditMode.PopUp)
+                    .TemplateName("ProjectCategoryEditor")
+                    .Window(w => w.Width(520).Title("Project Category")))
+                .Pageable(p => p.Refresh(true).PageSizes(true))
+                .DataSource(ds => ds.Ajax()
+                    .Events(ev => ev.Error("error_handler(\"gridProjectCategory\")"))
+                    .ServerOperation(false)
+                    .Model(m => m.Id(p => p.ProjectCategoryId))
+                    .Read(r => r.Action("ProjectCategory_Read", "ProjectSetup"))
+                    .Create(r => r.Action("ProjectCategory_Create", "ProjectSetup"))
+                    .Update(r => r.Action("ProjectCategory_Update", "ProjectSetup"))
+                    .Destroy(r => r.Action("ProjectCategory_Destroy", "ProjectSetup"))
+                    .PageSize(10))
+    )
+</div>

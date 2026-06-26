@@ -1,0 +1,80 @@
+@model ExceedERP.Core.Domain.ProjectManagement.ProjectPayment
+
+<form id="lineForm" method="post">
+
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">
+                    @Html.LabelFor(m => m.ProjectAgreementId)
+                </div>
+                <div>
+                    @(Html.Kendo().DropDownListFor(m => m.ProjectAgreementId)
+                        .OptionLabel("Select..")
+                        .DataTextField("ProjectName")
+                        .DataValueField("ProjectAgreementId")
+                        .Events(e => e.Change("onChangeProjectAgreement"))
+                        .DataSource(dataSourceId =>
+                        {
+                            dataSourceId.Read(read => read.Action("GetAllProjectAgreements", "ProjectManagementDataProvider", new { Area = "ProjectManagement" }).Data("sendForgery"))
+                            .ServerFiltering(true);
+                        })
+                        .Filter(FilterType.Contains)
+                        .ValuePrimitive(true)
+                    )
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">
+                    @Html.LabelFor(m => m.FsNo)
+                </div>
+                <div>
+                    @(Html.Kendo().TextBoxFor(m => m.FsNo))
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">
+                    @Html.LabelFor(m => m.Date)
+                </div>
+                <div>
+                    @(Html.Kendo().DatePickerFor(m => m.Date))
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">
+                    @Html.LabelFor(m => m.AmountUSD)
+                </div>
+                <div>
+                    @* Auto-filled by onChangeProjectAgreement() when an agreement is picked, but left editable so you can override it. *@
+                    @(Html.Kendo().NumericTextBoxFor(m => m.AmountUSD).Format("c"))
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">
+                    @Html.LabelFor(m => m.AmountETB)
+                </div>
+                <div>
+                    @(Html.Kendo().NumericTextBoxFor(m => m.AmountETB).Format("c"))
+                </div>
+            </div>
+        </div>
+    </div>
+
+</form>

@@ -1,0 +1,152 @@
+@model ExceedERP.Web.Areas.ProjectManagement.Controllers.ProgressUpdateViewModel
+
+<div style="padding:10px 15px">
+    @Html.HiddenFor(m => m.ProgressUpdateId)
+    @Html.HiddenFor(m => m.SubmittedBy)
+    @Html.HiddenFor(m => m.ReviewedBy)
+    @Html.HiddenFor(m => m.ReviewedDate)
+    @Html.HiddenFor(m => m.Status)
+    @* Row 1: Project selector (filter — drives MonthlyPlan list) *@
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-9">
+            <div class="form-group">
+                <div class="k-label">Project <span style="color:red">*</span></div>
+                <div>
+                    <select id="puEditorProject" style="width:100%">
+                        <option value="">Select project...</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+    @* Row 2: Monthly Plan (cascades from Project) + WBS (auto-fills from Plan) *@
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-5">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.MonthlyPlanId) <span style="color:red">*</span></div>
+                <div>
+                    @(Html.Kendo().DropDownListFor(m => m.MonthlyPlanId)
+                                        .OptionLabel("-- Select Plan --")
+                                        .DataTextField("Display")
+                                        .DataValueField("MonthlyPlanId")
+                                        .DataSource(d => d.Read(r =>
+                                            r.Action("GetMonthlyPlansByProject", "ProjectManagementDataProvider", new { Area = "ProjectManagement" })
+                                             .Data("getPuEditorPlanFilter")))
+                                        .Filter(FilterType.Contains)
+                                        .ValuePrimitive(true)
+                                        .AutoBind(false)
+                                        .Events(e => e.Change("onPuEditorPlanChanged"))
+                                        .HtmlAttributes(new { style = "width:100%" }))
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.WbsElementId)</div>
+                <div>
+                    @(Html.Kendo().DropDownListFor(m => m.WbsElementId)
+                                        .OptionLabel("-- auto / override --")
+                                        .DataTextField("Display")
+                                        .DataValueField("WbsElementId")
+                                        .DataSource(d => d.Read(r =>
+                                            r.Action("GetWbsByProject", "ProjectManagementDataProvider", new { Area = "ProjectManagement" })
+                                             .Data("getPuEditorWbsFilter")))
+                                        .Filter(FilterType.Contains)
+                                        .ValuePrimitive(true)
+                                        .AutoBind(false)
+                                        .HtmlAttributes(new { style = "width:100%" }))
+                </div>
+            </div>
+        </div>
+    </div>
+    @* Row 3: Period From + Period To *@
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.PeriodFrom)</div>
+                <div>@(Html.Kendo().DatePickerFor(m => m.PeriodFrom).Format("yyyy-MM-dd").HtmlAttributes(new { style = "width:100%" }))</div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.PeriodTo)</div>
+                <div>@(Html.Kendo().DatePickerFor(m => m.PeriodTo).Format("yyyy-MM-dd").HtmlAttributes(new { style = "width:100%" }))</div>
+            </div>
+        </div>
+    </div>
+    @* Row 4: Progress % fields *@
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-3">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.PlannedPercent)</div>
+                <div>
+                    @(Html.Kendo().NumericTextBoxFor(m => m.PlannedPercent).Format("n1").Min(0).Max(100)
+                                       .HtmlAttributes(new { style = "width:100%", @class = "pu-calc" }))
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.PeriodPercent)</div>
+                <div>
+                    @(Html.Kendo().NumericTextBoxFor(m => m.PeriodPercent).Format("n1").Min(0).Max(100)
+                                       .HtmlAttributes(new { style = "width:100%", @class = "pu-calc" }))
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.CumulativePercent)</div>
+                <div>
+                    @(Html.Kendo().NumericTextBoxFor(m => m.CumulativePercent).Format("n1").Min(0).Max(100)
+                                       .HtmlAttributes(new { style = "width:100%", @class = "pu-calc" }))
+                </div>
+            </div>
+        </div>
+    </div>
+    @* Row 5: Variance % (read-only) + costs *@
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-3">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.VariancePercent) <small class="text-muted">(auto)</small></div>
+                <div>
+                    @(Html.Kendo().NumericTextBoxFor(m => m.VariancePercent).Format("n1").Enable(false)
+                                       .HtmlAttributes(new { style = "width:100%;background:#f5f5f5" }))
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.PeriodActualCost)</div>
+                <div>
+                    @(Html.Kendo().NumericTextBoxFor(m => m.PeriodActualCost).Format("N2").Min(0)
+                                       .HtmlAttributes(new { style = "width:100%", @class = "pu-calc" }))
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.CumulativeActualCost)</div>
+                <div>
+                    @(Html.Kendo().NumericTextBoxFor(m => m.CumulativeActualCost).Format("N2").Min(0)
+                                       .HtmlAttributes(new { style = "width:100%" }))
+                </div>
+            </div>
+        </div>
+    </div>
+    @* Row 6: Notes *@
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-9">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.Notes)</div>
+                <div>@Html.TextAreaFor(m => m.Notes, new { rows = 3, @class = "k-textbox", style = "width:100%" })</div>
+            </div>
+        </div>
+    </div>
+</div>

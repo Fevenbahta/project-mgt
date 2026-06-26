@@ -1,0 +1,69 @@
+@using ExceedERP.Core.Domain.ProjectManagement.Setup
+@using ExceedERP.Core.Domain.ProjectManagement
+@model ExceedERP.Core.Domain.ProjectManagement.Setup.ProjectParameter
+@{
+    var param = ViewBag.Parameter as ProjectParameter ?? new ProjectParameter();
+}
+<div class="setup-tab-content">
+    <p class="text-muted">System-wide project management defaults. Changes take effect immediately.</p>
+    @using (Html.BeginForm("SaveParameter", "ProjectSetup", FormMethod.Post, new { id = "paramForm" }))
+    {
+        @Html.AntiForgeryToken()
+        <div class="row">
+            <div class="col-md-4">
+                <label>Default Project Status</label>
+                @Html.DropDownList("DefaultProjectStatus",
+                    new SelectList(Enum.GetValues(typeof(ProjectStatuses)).Cast<ProjectStatuses>()
+                        .Select(e => new { Value = (int)e, Text = e.ToString() }), "Value", "Text",
+                        (int)param.DefaultProjectStatus),
+                    new { @class = "form-control" })
+            </div>
+            <div class="col-md-4">
+                <label>Default Priority</label>
+                @Html.DropDownList("DefaultPriority",
+                    new SelectList(Enum.GetValues(typeof(ProjectPriority)).Cast<ProjectPriority>()
+                        .Select(e => new { Value = (int)e, Text = e.ToString() }), "Value", "Text",
+                        (int)param.DefaultPriority),
+                    new { @class = "form-control" })
+            </div>
+            <div class="col-md-4">
+                <label>Progress Calculation Method</label>
+                @Html.DropDownList("ProgressCalculationMethod",
+                    new SelectList(Enum.GetValues(typeof(ProgressCalculationMethod)).Cast<ProgressCalculationMethod>()
+                        .Select(e => new { Value = (int)e, Text = e.ToString() }), "Value", "Text",
+                        (int)param.ProgressCalculationMethod),
+                    new { @class = "form-control" })
+            </div>
+        </div>
+        <div class="row" style="margin-top:14px;">
+            <div class="col-md-3">
+                <div class="checkbox">
+                    <label>
+                        @Html.CheckBox("AutoCloseActivities", param.AutoCloseActivities)
+                        Auto-close Activities
+                    </label>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="checkbox">
+                    <label>
+                        @Html.CheckBox("AllowBaselineRevision", param.AllowBaselineRevision)
+                        Allow Baseline Revision
+                    </label>
+                </div>
+            </div>
+            <div class="col-md-6 text-right">
+                <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> Save Parameters</button>
+            </div>
+        </div>
+    }
+</div>
+<script>
+    $("#paramForm").submit(function (e) {
+        e.preventDefault();
+        $.post($(this).attr("action"), $(this).serialize(), function (r) {
+            if (r.success) kendo.ui.progress($("body"), false),
+                alert("Parameters saved successfully.");
+        });
+    });
+</script>

@@ -1,0 +1,41 @@
+@using ExceedERP.Core.Domain.ProjectManagement.Setup
+@{ ViewBag.Title = "Project Management Setup"; }
+@{ Html.RenderPartial("~/Views/Shared/_PMContextNav.cshtml",
+        new ViewDataDictionary { { "ActiveSection", "setup" }, { "ActivePage", "ProjectSetup" } }); }
+
+<h4><i class="fa fa-cogs"></i> Project Management Setup</h4>
+
+@(Html.Kendo().TabStrip()
+        .Name("setupTabs")
+        .Animation(a => a.Open(o => o.Fade(FadeDirection.In)))
+        .Items(tabs =>
+        {
+            tabs.Add().Text("1. Project Parameter").Content(@<text>@Html.Partial("_ProjectParameter")</text>).Selected(true);
+                    tabs.Add().Text("2. Project Type").Content(@<text>@Html.Partial("_ProjectType")</text>);
+                            tabs.Add().Text("2. Project Category").Content(@<text>@Html.Partial("_ProjectCategory")</text>);
+                                    tabs.Add().Text("3. Cost Category").Content(@<text>@Html.Partial("_CostCategory")</text>);
+                                            tabs.Add().Text("3. Billing Type").Content(@<text>@Html.Partial("_BillingType")</text>);
+                                                    tabs.Add().Text("4. Risk Category").Content(@<text>@Html.Partial("_RiskCategory")</text>);
+                                                            tabs.Add().Text("4. Issue Category").Content(@<text>@Html.Partial("_IssueCategory")</text>);
+                                                                    tabs.Add().Text("5. Thresholds").Content(@<text>@Html.Partial("_ProgressThreshold")</text>);
+                                                                            tabs.Add().Text("6. Document Type").Content(@<text>@Html.Partial("_DocumentType")</text>);
+                                                                                })
+)
+
+<script>
+    function sendForgery() { return { __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() }; }
+    function error_handler(gridName) {
+        return function (e) {
+            if (e.errors) {
+                var msg = "";
+                $.each(e.errors, function (k, v) { msg += v.errors.join(", ") + "\n"; });
+                alert("Error in " + gridName + ":\n" + msg);
+            }
+        };
+    }
+</script>
+<style>
+    .setup-tab-content {
+        padding: 12px 0;
+    }
+</style>

@@ -1,0 +1,153 @@
+
+@model ExceedERP.Core.Domain.ProjectManagement.RiskManagement
+@using ExceedERP.Helpers.Common
+
+<form id="lineForm" method="post">
+
+    <div class="row">
+        <div class="col-sm-1">
+            <div class="k-label">
+                @Html.HiddenFor(model => model.RiskManagementId)
+            </div>
+        </div>
+
+        @* IMPORTANT: this dropdown must stay visible, not hidden. This template is shared by
+           BOTH the Risk Management tab nested under a Project, AND the standalone Risk
+           Management page (where there is no parent project context - the controller's
+           RiskManagement_Create falls back to RiskManagement.ProjectInfoId posted from this
+           field whenever no "id" route value is supplied). Hiding it and defaulting to 0 is
+           exactly why "Update"/"Add" silently did nothing on the standalone page: it posted
+           ProjectInfoId = 0, which fails to save with no error surfaced to the grid. *@
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">
+                    @(Html.LabelFor(model => model.ProjectInfoId))
+                </div>
+                <div>
+                    @(Html.Kendo().DropDownListFor(model => model.ProjectInfoId)
+                        .OptionLabel(" --Select--")
+                        .DataTextField("ProjectName")
+                        .DataValueField("ProjectInfoId")
+                        .DataSource(d => d.Read(r => r.Action("GetAllProjectInfos", "ProjectManagementDataProvider", new { Area = "ProjectManagement" }).Data("sendForgery")))
+                        .Filter(FilterType.Contains)
+                        .ValuePrimitive(true)
+                    )
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">
+                    @(Html.LabelFor(model => model.Risk))
+                </div>
+                <div>
+                    @(Html.Kendo().TextBoxFor(model => model.Risk))
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">
+                    @(Html.LabelFor(model => model.RiskCategoryLookupId))
+                </div>
+                <div>
+                    @(Html.Kendo().DropDownListFor(model => model.RiskCategoryLookupId)
+                        .Name("RiskCategoryLookupId")
+                        .OptionLabel(" --Select--")
+                        .DataTextField("Description")
+                        .DataValueField("RiskCategoryLookupId")
+                        .BindTo((System.Collections.IEnumerable)ViewData["RiskCategoryLookups"])
+                        .Filter(FilterType.Contains)
+                        .ValuePrimitive(true)
+                    )
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">
+                    @(Html.LabelFor(model => model.EmployeeId))
+                </div>
+                <div>
+                    @(Html.Kendo().TextBoxFor(model => model.EmployeeId))
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">
+                    @(Html.LabelFor(model => model.RiskStartDate))
+                </div>
+                <div>
+                    @(Html.Kendo().DatePickerFor(model => model.RiskStartDate))
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">
+                    @(Html.LabelFor(model => model.RiskEndDate))
+                </div>
+                <div>
+                    @(Html.Kendo().DatePickerFor(model => model.RiskEndDate))
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* Mitigation / Contingency / Summary use a plain textarea (not the rich-text EditorFor
+       toolbar) so the popup stays a sane height instead of stretching far below the fold. *@
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-8">
+            <div class="form-group">
+                <div class="k-label">
+                    @(Html.LabelFor(model => model.MitigationPlan))
+                </div>
+                <div>
+                    @Html.TextAreaFor(model => model.MitigationPlan, new { rows = 3, @class = "k-textbox", style = "width:100%" })
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-8">
+            <div class="form-group">
+                <div class="k-label">
+                    @(Html.LabelFor(model => model.ContigencyPlan))
+                </div>
+                <div>
+                    @Html.TextAreaFor(model => model.ContigencyPlan, new { rows = 3, @class = "k-textbox", style = "width:100%" })
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-8">
+            <div class="form-group">
+                <div class="k-label">
+                    @(Html.LabelFor(model => model.RiskSummary))
+                </div>
+                <div>
+                    @Html.TextAreaFor(model => model.RiskSummary, new { rows = 3, @class = "k-textbox", style = "width:100%" })
+                </div>
+            </div>
+        </div>
+    </div>
+
+</form>
+

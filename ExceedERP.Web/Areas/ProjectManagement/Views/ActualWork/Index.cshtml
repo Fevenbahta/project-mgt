@@ -1,0 +1,132 @@
+@using System.Collections
+@using ExceedERP.Core.Domain.ProjectManagement
+@using ExceedERP.Web.Areas.ProjectManagement.Controllers
+
+@{
+    Html.RenderPartial("~/Views/Shared/_PMContextNav.cshtml", new ViewDataDictionary { { "ActiveSection", "control" }, { "ActivePage", "ActualWork" } });
+}
+
+<h4><i class="fa fa-pencil-square-o"></i> Actual Work — Execution Log</h4>
+<p class="text-muted" style="margin-bottom:10px">
+    Record daily/weekly execution entries against a Monthly Plan line.
+    These entries are aggregated by <strong>Progress Update</strong> into period roll-ups.
+</p>
+
+@* ── Project filter ── *@
+<div class="row" style="margin-bottom:12px">
+    <div class="col-sm-4">
+        <label class="k-label">Filter by Project</label>
+        @(Html.Kendo().DropDownList()
+                            .Name("awProjectFilter")
+                            .OptionLabel("-- All Projects --")
+                            .DataTextField("ProjectName")
+                            .DataValueField("ProjectInfoId")
+                            .BindTo((IEnumerable)ViewData["Projects"])
+                            .Events(e => e.Change("onAwProjectChange"))
+                            .HtmlAttributes(new { style = "width:100%" })
+        )
+    </div>
+</div>
+
+@(Html.Kendo().Grid<ActualWorkViewModel>()
+            .Name("awGrid")
+            .Columns(columns =>
+            {
+                columns.Bound(c => c.WorkDate).Format("{0:MM/dd/yyyy}").Width(110).Title("Date");
+                columns.Bound(c => c.PlanDisplay).Title("Monthly Plan").Width(140);
+                columns.Bound(c => c.WbsDisplay).Title("WBS Element").Width(195);
+                columns.Bound(c => c.WorkType).Title("Type").Width(95).ClientTemplate("#= workTypeLabel(WorkType) #");
+                columns.Bound(c => c.Description).Width(180);
+                columns.Bound(c => c.PlannedQuantity).Title("Plan Qty").Format("{0:n2}").Width(85);
+                columns.Bound(c => c.ActualQuantity).Title("Actual Qty").Format("{0:n2}").Width(90);
+                columns.Bound(c => c.Unit).Width(60);
+                columns.Bound(c => c.HoursSpent).Title("Hours").Format("{0:n1}").Width(70);
+                columns.Bound(c => c.Amount).Format("{0:N2}").Width(100);
+                columns.Bound(c => c.RecordedBy).Title("By").Width(110);
+                columns.Command(c => { c.Edit(); c.Destroy(); }).Width(160);
+            })
+            .ToolBar(t => { t.Create().Text("Add Execution Entry"); t.Excel(); })
+            .Editable(e => e.Mode(GridEditMode.PopUp)
+                .Window(w => w.Width(720).Title("Actual Work Entry"))
+                .TemplateName("ActualWorkTemplate")) @* Points to Views/Shared/EditorTemplates/ActualWorkTemplate.cshtml *@
+                .Pageable(p => p.Refresh(true).PageSizes(new[] { 15, 30, 50 }).ButtonCount(5))
+                .Sortable().Filterable().Scrollable(s => s.Height(520))
+                .DataSource(ds => ds
+                    .Ajax()
+                    .ServerOperation(false)
+                    .Model(m =>
+                    {
+                        m.Id(p => p.ActualWorkId);
+                        m.Field(p => p.PlanDisplay).Editable(false);
+                        m.Field(p => p.WbsDisplay).Editable(false);
+                        m.Field(p => p.WorkDate).DefaultValue(DateTime.Today);
+                        m.Field(p => p.WorkType).DefaultValue(ActualWorkType.Labour);
+                    })
+                    .Read(r => r.Action("ActualWork_Read", "ActualWork").Data("getAwProjectId"))
+                    .Create(c => c.Action("ActualWork_Create", "ActualWork").Data("getAwProjectId"))
+                    .Update(u => u.Action("ActualWork_Update", "ActualWork"))
+                    .Destroy(d => d.Action("ActualWork_Destroy", "ActualWork"))
+                    .Sort(s => s.Add(m => m.WorkDate).Descending())
+                    .PageSize(15)
+                ))
+
+<script type="text/javascript">
+    var workTypes = { 0: "Labour", 1: "Equipment", 2: "Material", 3: "Other" };
+    function workTypeLabel(v) { return workTypes[v] || v; }
+
+    function getAwProjectId() {
+        var dropdown = $("#awProjectFilter").data("kendoDropDownList");
+        var v = dropdown ? dropdown.value() : "";
+        return v ? { id: v } : {};
+    }
+
+    function onAwProjectChange() {
+        $("#awGrid").data("kendoGrid").dataSource.read();
+    }
+
+    // ── NEW: Explicit Cascade handler for the Popup Editor Window ──
+    function onAwEditorProjectCascade() {
+        var projectValue = $("#ProjectInfoId").val();
+
+        var planDdl = $("#MonthlyPlanId").data("kendoDropDownList");
+        var wbsDdl = $("#WbsElementId").data("kendoDropDownList");
+
+        if (projectValue) {
+            if (planDdl) { planDdl.enable(true); planDdl.dataSource.read(); }
+            if (wbsDdl) { wbsDdl.enable(true); wbsDdl.dataSource.read(); }
+        } else {
+            if (planDdl) { planDdl.value(""); planDdl.enable(false); }
+            if (wbsDdl) { wbsDdl.value(""); wbsDdl.enable(false); }
+        }
+    }
+
+    // These pass data accurately to the custom read endpoints
+    function getAwEditorPlanFilter() {
+        return { projectInfoId: $("#ProjectInfoId").val() || 0 };
+    }
+
+    function getAwEditorWbsFilter() {
+        return { projectInfoId: $("#ProjectInfoId").val() || 0 };
+    }
+
+    // Auto-population logic when a Monthly Plan line item gets chosen
+    function onAwEditorPlanChanged() {
+        var planDdl = $("#MonthlyPlanId").data("kendoDropDownList");
+        if (!planDdl || !planDdl.value()) return;
+
+        var item = planDdl.dataSource.data().find(function (d) {
+            return d.MonthlyPlanId == planDdl.value();
+        });
+
+        var wbsDdl = $("#WbsElementId").data("kendoDropDownList");
+        if (!wbsDdl || !item) return;
+
+        if (item.WbsElementId) {
+            wbsDdl.value(item.WbsElementId);
+            wbsDdl.trigger("change"); // Sync values with MVVM backplane bindings
+        } else {
+            wbsDdl.value(null);
+            wbsDdl.trigger("change");
+        }
+    }
+</script>

@@ -1,0 +1,38 @@
+@using System.Collections
+@{ Html.RenderPartial("~/Views/Shared/_PMContextNav.cshtml", new ViewDataDictionary { { "ActiveSection", "contract" }, { "ActivePage", "Retention" } }); }
+
+<h4><i class="fa fa-lock"></i> Retention Tracking</h4>
+
+@(Html.Kendo().Grid<ExceedERP.Core.Domain.ProjectManagement.RetentionRecord>()
+        .Name("grid")
+        .Columns(columns =>
+        {
+            columns.ForeignKey(c => c.ProjectInfoId, (IEnumerable)ViewData["Projects"], "ProjectInfoId", "ProjectName").Title("Project").Width(160);
+            columns.Bound(c => c.RetentionType).Title("Type").Width(110);
+            columns.Bound(c => c.RetentionPercent).Title("Retention %").Format("{0:n2}").Width(100);
+            columns.Bound(c => c.GrossAmount).Title("Gross Amt").Format("{0:c}").Width(120);
+            columns.Bound(c => c.RetainedAmount).Title("Retained").Format("{0:c}").Width(120);
+            columns.Bound(c => c.ReleasedAmount).Title("Released").Format("{0:c}").Width(110);
+            columns.Bound(c => c.BalanceHeld).Title("Balance Held").Format("{0:c}").Width(120)
+                .ClientTemplate("<strong>#= kendo.format(\"{0:c}\", BalanceHeld) #</strong>");
+            columns.Bound(c => c.Status).Width(120);
+            columns.Bound(c => c.ReleaseRequestDate).Title("Request Date").Format("{0:MM/dd/yyyy}").Width(110);
+            columns.Bound(c => c.ActualReleaseDate).Title("Release Date").Format("{0:MM/dd/yyyy}").Width(110);
+            columns.Command(c => { c.Edit(); c.Destroy(); }).Width(180);
+        })
+        .ToolBar(t => { t.Create(); t.Excel(); })
+        .Editable(e => e.Mode(GridEditMode.PopUp)
+            .Window(w => w.Width(700).Title("Retention Record Form"))
+            .TemplateName("RetentionTemplate"))
+        .Pageable(p => p.Refresh(true).PageSizes(true).ButtonCount(5))
+        .Sortable().Filterable().Scrollable(s => s.Height(500))
+        .DataSource(ds => ds
+            .Ajax()
+            .ServerOperation(false)
+            .Model(m => m.Id(p => p.RetentionRecordId))
+            .Read(r => r.Action("Retention_Read", "Retention").Data("sendForgery"))
+            .Create(c => c.Action("Retention_Create", "Retention").Data("sendForgery"))
+            .Update(u => u.Action("Retention_Update", "Retention").Data("sendForgery"))
+            .Destroy(d => d.Action("Retention_Destroy", "Retention").Data("sendForgery"))
+        )
+)

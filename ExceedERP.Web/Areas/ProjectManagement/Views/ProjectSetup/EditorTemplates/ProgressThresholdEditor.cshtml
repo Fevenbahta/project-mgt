@@ -1,0 +1,61 @@
+﻿@model ExceedERP.Core.Domain.ProjectManagement.Setup.ProgressThreshold
+
+<div style="padding: 15px 10px; max-width: 600px; margin: 0 auto;">
+    @Html.HiddenFor(model => model.ProgressThresholdId)
+    @Html.HiddenFor(model => model.DateCreated)
+    @Html.HiddenFor(model => model.LastModified)
+    @Html.HiddenFor(model => model.CreatedBy)
+    @Html.HiddenFor(model => model.ModifiedBy)
+
+    <div style="display: flex; gap: 15px; margin-bottom: 12px;">
+        <div style="flex: 1;">
+            <label style="font-weight: 600; font-size: 13px; display: block; margin-bottom: 4px;">Band Name</label>
+            @(Html.Kendo().TextBoxFor(model => model.ThresholdName).HtmlAttributes(new { style = "width: 100%;", required = "required" }))
+        </div>
+        <div style="flex: 1;">
+            <label style="font-weight: 600; font-size: 13px; display: block; margin-bottom: 4px;">Status Label</label>
+            @(Html.Kendo().TextBoxFor(model => model.StatusLabel).HtmlAttributes(new { style = "width: 100%;", required = "required" }))
+        </div>
+    </div>
+
+    <div style="display: flex; gap: 15px; margin-bottom: 12px;">
+        <div style="flex: 1;">
+            <label style="font-weight: 600; font-size: 13px; display: block; margin-bottom: 4px;">Min %</label>
+            @(Html.Kendo().NumericTextBoxFor(model => model.MinPercent).Format("N1").Min(0).Max(100).HtmlAttributes(new { style = "width: 100%;", required = "required" }))
+        </div>
+        <div style="flex: 1;">
+            <label style="font-weight: 600; font-size: 13px; display: block; margin-bottom: 4px;">Max %</label>
+            @(Html.Kendo().NumericTextBoxFor(model => model.MaxPercent).Format("N1").Min(0).Max(100).HtmlAttributes(new { style = "width: 100%;", required = "required" }))
+        </div>
+    </div>
+
+    <div style="display: flex; gap: 15px; margin-bottom: 12px;">
+        <div style="flex: 1;">
+            <label style="font-weight: 600; font-size: 13px; display: block; margin-bottom: 4px;">Color Code</label>
+            @(Html.Kendo().TextBoxFor(model => model.ColorCode).HtmlAttributes(new { style = "width: 100%;", placeholder = "#FF0000" }))
+        </div>
+        <div style="flex: 1;">
+            <label style="font-weight: 600; font-size: 13px; display: block; margin-bottom: 4px;">Variance Type</label>
+            @(Html.Kendo().DropDownListFor(model => model.VarianceType)
+                                .OptionLabel("Select Type")
+                                .DataTextField("Text")
+                                .DataValueField("Value")
+                                .BindTo(ExceedERP.Helpers.Common.EnumExtension.EnumToSelectList(typeof(ExceedERP.Core.Domain.ProjectManagement.Setup.VarianceType)))
+                                .HtmlAttributes(new { style = "width: 100%;" })
+            )
+        </div>
+    </div>
+</div>
+
+<style>
+    .k-textbox, .k-dropdown, .k-numerictextbox {
+        width: 100% !important;
+    }
+
+    input.k-input {
+        height: 34px;
+        padding: 6px 12px;
+        box-sizing: border-box;
+        width: 100% !important;
+    }
+</style>

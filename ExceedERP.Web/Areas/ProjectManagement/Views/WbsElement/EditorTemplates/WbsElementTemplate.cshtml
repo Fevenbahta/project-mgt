@@ -1,0 +1,130 @@
+﻿@model ExceedERP.Core.Domain.ProjectManagement.WbsElement
+@using ExceedERP.Helpers.Common
+
+<form id="lineForm" method="post">
+
+    <div class="row">
+        <div class="col-sm-1">
+            <div class="k-label">
+                @Html.HiddenFor(model => model.WbsElementId)
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">
+                    @(Html.LabelFor(model => model.ProjectInfoId))
+                </div>
+                <div>
+                    @(Html.Kendo().DropDownListFor(model => model.ProjectInfoId)
+                        .HtmlAttributes(new { id = "ProjectInfoIdDropDown" })
+                        .OptionLabel(" --Select--")
+                        .DataTextField("ProjectName")
+                        .DataValueField("ProjectInfoId")
+                        .DataSource(d => d.Read(r => r.Action("GetAllProjectInfos", "ProjectManagementDataProvider", new { Area = "ProjectManagement" }).Data("sendForgery")))
+                        .Filter(FilterType.Contains)
+                        .ValuePrimitive(true)
+                    )
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">
+                    @(Html.LabelFor(model => model.ParentWbsElementId))
+                </div>
+                <div>
+                    @(Html.Kendo().DropDownListFor(model => model.ParentWbsElementId)
+                        .OptionLabel(" --None (top level)--")
+                        .DataTextField("WbsCode")
+                        .DataValueField("WbsElementId")
+                        .DataSource(d => d.Read(r => r.Action("GetAllWbsElements", "ProjectManagementDataProvider", new { Area = "ProjectManagement" }).Data("sendForgery")))
+                        .Filter(FilterType.Contains)
+                        .ValuePrimitive(true)
+                    )
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">
+                    @(Html.LabelFor(model => model.WbsCode))
+                </div>
+                <div>
+                    @(Html.Kendo().TextBoxFor(model => model.WbsCode))
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">
+                    @(Html.LabelFor(model => model.WbsName))
+                </div>
+                <div>
+                    @(Html.Kendo().TextBoxFor(model => model.WbsName))
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">
+                    @(Html.LabelFor(model => model.Unit))
+                </div>
+                <div>
+                    @(Html.Kendo().TextBoxFor(model => model.Unit))
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">
+                    @(Html.LabelFor(model => model.SequenceNo))
+                </div>
+                <div>
+                    @(Html.Kendo().NumericTextBoxFor(model => model.SequenceNo).Format("0"))
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">
+                    @(Html.LabelFor(model => model.Status))
+                </div>
+                <div>
+                    @(Html.Kendo().DropDownListFor(m => m.Status)
+                        .DataTextField("Text")
+                        .DataValueField("Value")
+                        .BindTo(ExceedERP.Helpers.Common.EnumExtension.EnumToSelectList(typeof(ExceedERP.Core.Domain.ProjectManagement.WbsElementStatus)))
+                        .ValuePrimitive(true)
+                    )
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-8">
+            <div class="form-group">
+                <div class="k-label">
+                    @(Html.LabelFor(model => model.Description))
+                </div>
+                <div>
+                    @Html.TextAreaFor(model => model.Description, new { rows = 3, @class = "k-textbox", style = "width:100%" })
+                </div>
+            </div>
+        </div>
+    </div>
+
+</form>

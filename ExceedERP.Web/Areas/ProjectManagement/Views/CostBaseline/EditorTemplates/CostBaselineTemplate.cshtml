@@ -1,0 +1,63 @@
+﻿@model ExceedERP.Core.Domain.ProjectManagement.CostBaseline
+
+<form id="lineForm" method="post">
+
+    <div class="row">
+        <div class="col-sm-1">
+            <div class="k-label">
+                @Html.HiddenFor(model => model.CostBaselineId)
+                @Html.HiddenFor(model => model.ProjectInfoId)
+                @Html.HiddenFor(model => model.BaselineNo)
+                @Html.HiddenFor(model => model.BaselineDate)
+                @Html.HiddenFor(model => model.TotalBaselineAmount)
+                @Html.HiddenFor(model => model.PreviousCostBaselineId)
+            </div>
+        </div>
+        <div class="col-sm-5">
+            <div class="form-group">
+                <div class="k-label">Baseline No</div>
+                <div>@Html.DisplayFor(model => model.BaselineNo)</div>
+            </div>
+        </div>
+        <div class="col-sm-5">
+            <div class="form-group">
+                <div class="k-label">Total Baseline Amount</div>
+                <div>@Html.DisplayFor(model => model.TotalBaselineAmount)</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-5">
+            <div class="form-group">
+                <div class="k-label">
+                    @(Html.LabelFor(model => model.Status))
+                </div>
+                <div>
+                    @(Html.Kendo().DropDownListFor(m => m.Status)
+                        .DataTextField("Text")
+                        .DataValueField("Value")
+                        .BindTo(ExceedERP.Helpers.Common.EnumExtension.EnumToSelectList(typeof(ExceedERP.Core.Domain.ProjectManagement.CostBaselineStatus)))
+                        .ValuePrimitive(true)
+                    )
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-9">
+            <div class="form-group">
+                <div class="k-label">
+                    @(Html.LabelFor(model => model.RevisionReason))
+                </div>
+                <div>
+                    @Html.TextAreaFor(model => model.RevisionReason, new { rows = 3, @class = "k-textbox", style = "width:100%" })
+                </div>
+            </div>
+        </div>
+    </div>
+
+</form>

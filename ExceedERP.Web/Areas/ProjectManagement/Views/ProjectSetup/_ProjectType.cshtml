@@ -1,0 +1,30 @@
+@using ExceedERP.Core.Domain.ProjectManagement.Setup
+<div class="setup-tab-content">
+    <p class="text-muted">Configurable Project Types .</p>
+    @(Html.Kendo().Grid<ProjectTypeLookup>()
+                .Name("gridProjectType")
+                .Columns(columns =>
+                {
+                    columns.Bound(c => c.ProjectTypeCode).Width(140).Title("Type Code");
+                    columns.Bound(c => c.Description).Width(280);
+                    columns.Bound(c => c.IsActive).Width(80).Title("Active");
+                    columns.Command(c => { c.Edit(); c.Destroy(); }).Width(180);
+                })
+                .ToolBar(t => { t.Create(); t.Excel(); })
+                .Scrollable(s => s.Height(400))
+                .Sortable().Filterable()
+                .Editable(e => e.Mode(GridEditMode.PopUp)
+                    .TemplateName("ProjectTypeLookupEditor")
+                    .Window(w => w.Width(520).Title("Project Type")))
+                .Pageable(p => p.Refresh(true).PageSizes(true))
+                .DataSource(ds => ds.Ajax()
+                    .Events(ev => ev.Error("error_handler(\"gridProjectType\")"))
+                    .ServerOperation(false)
+                    .Model(m => m.Id(p => p.ProjectTypeLookupId))
+                    .Read(r => r.Action("ProjectType_Read", "ProjectSetup"))
+                    .Create(r => r.Action("ProjectType_Create", "ProjectSetup"))
+                    .Update(r => r.Action("ProjectType_Update", "ProjectSetup"))
+                    .Destroy(r => r.Action("ProjectType_Destroy", "ProjectSetup"))
+                    .PageSize(10))
+    )
+</div>

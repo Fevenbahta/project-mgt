@@ -1,0 +1,293 @@
+﻿@model ExceedERP.Core.Domain.ProjectManagement.ProjectCharter
+
+<div class="modern-editor">
+    <div class="editor-header">
+        <h2>Project Charter Details</h2>
+        <p class="text-muted">Define the fundamental parameters and scope of the project charter</p>
+    </div>
+
+    <div class="form-section">
+        <h3>Basic Information</h3>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.CharterTitle, new { @class = "control-label required" })
+                    @Html.TextBoxFor(m => m.CharterTitle, new { @class = "form-control", placeholder = "Enter charter title" })
+                    @Html.ValidationMessageFor(m => m.CharterTitle, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.ProjectInfoId, new { @class = "control-label required" })
+                    @(Html.Kendo().DropDownListFor(m => m.ProjectInfoId)
+                    .DataTextField("ProjectName")
+                    .DataValueField("ProjectInfoId")
+                    .OptionLabel("-- Select Project --")
+                    .BindTo((System.Collections.IEnumerable)ViewData["Projects"])
+                    .HtmlAttributes(new { style = "width:100%" })
+                    )
+                    @Html.ValidationMessageFor(m => m.ProjectInfoId, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.KickOffDate, new { @class = "control-label" })
+                    @(Html.Kendo().DatePickerFor(m => m.KickOffDate)
+                    .HtmlAttributes(new { style = "width:100%" })
+                    .Format("MM/dd/yyyy")
+                    .ParseFormats(new string[] { "MM/dd/yyyy" })
+                    )
+                    @Html.ValidationMessageFor(m => m.KickOffDate, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-section">
+        <h3>Stakeholders</h3>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.Sponsor, new { @class = "control-label required" })
+                    @Html.TextBoxFor(m => m.Sponsor, new { @class = "form-control", placeholder = "Enter sponsor name" })
+                    @Html.ValidationMessageFor(m => m.Sponsor, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.ProjectManagerName, new { @class = "control-label required" })
+                    @Html.TextBoxFor(m => m.ProjectManagerName, new { @class = "form-control", placeholder = "Enter PM name" })
+                    @Html.ValidationMessageFor(m => m.ProjectManagerName, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-section">
+        <h3>Project Details</h3>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.BusinessCase, new { @class = "control-label" })
+                    @Html.TextAreaFor(m => m.BusinessCase, new { @class = "form-control", rows = 3, placeholder = "Describe the business case..." })
+                    @Html.ValidationMessageFor(m => m.BusinessCase, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.Objectives, new { @class = "control-label" })
+                    @Html.TextAreaFor(m => m.Objectives, new { @class = "form-control", rows = 3, placeholder = "List project objectives..." })
+                    @Html.ValidationMessageFor(m => m.Objectives, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.ScopeStatement, new { @class = "control-label" })
+                    @Html.TextAreaFor(m => m.ScopeStatement, new { @class = "form-control", rows = 3, placeholder = "Define project scope..." })
+                    @Html.ValidationMessageFor(m => m.ScopeStatement, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.KeyDeliverables, new { @class = "control-label" })
+                    @Html.TextAreaFor(m => m.KeyDeliverables, new { @class = "form-control", rows = 3, placeholder = "List key deliverables..." })
+                    @Html.ValidationMessageFor(m => m.KeyDeliverables, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-section">
+        <h3>Assumptions & Constraints</h3>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.Assumptions, new { @class = "control-label" })
+                    @Html.TextAreaFor(m => m.Assumptions, new { @class = "form-control", rows = 4, placeholder = "List assumptions..." })
+                    @Html.ValidationMessageFor(m => m.Assumptions, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.Constraints, new { @class = "control-label" })
+                    @Html.TextAreaFor(m => m.Constraints, new { @class = "form-control", rows = 4, placeholder = "List constraints..." })
+                    @Html.ValidationMessageFor(m => m.Constraints, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @Html.HiddenFor(m => m.ProjectCharterId)
+    @Html.HiddenFor(m => m.Status)
+    @Html.HiddenFor(m => m.ApprovedBy)
+    @Html.HiddenFor(m => m.ApprovedDate)
+    @Html.HiddenFor(m => m.DateCreated)
+    @Html.HiddenFor(m => m.LastModified)
+    @Html.HiddenFor(m => m.CreatedBy)
+    @Html.HiddenFor(m => m.ModifiedBy)
+</div>
+
+
+
+<style>
+    /* Global Typography & Panel Container */
+    .modern-editor {
+        padding: 24px;
+        background: #ffffff;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    .editor-header {
+        margin-bottom: 32px;
+    }
+    .editor-header h2 {
+        color: #1e293b;
+        font-size: 22px;
+        font-weight: 600;
+        margin: 0 0 6px 0;
+    }
+    .editor-header .text-muted {
+        color: #64748b;
+        font-size: 14px;
+        margin: 0;
+    }
+
+    /* Section Separators */
+    .form-section {
+        margin-bottom: 28px;
+    }
+    .form-section h3 {
+        color: #0f172a;
+        font-size: 15px;
+        font-weight: 600;
+        margin: 0 0 16px 0;
+        padding-bottom: 6px;
+        border-bottom: 1px solid #f1f5f9;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* Standard Inputs Framework */
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .control-label {
+        font-weight: 500;
+        display: block;
+        margin-bottom: 8px;
+        color: #334155;
+        font-size: 13px;
+    }
+    .control-label.required:after {
+        content: " *";
+        color: #ef4444;
+    }
+
+    .form-control {
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        padding: 10px 14px;
+        font-size: 14px;
+        color: #1e293b;
+        height: auto;
+        width: 100%;
+        background: #ffffff;
+        box-shadow: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .form-control:focus {
+        border-color: #3b82f6;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    }
+    textarea.form-control {
+        resize: vertical;
+        min-height: 80px;
+    }
+
+    /* Kendo Elements Styling Modernization */
+    .k-dropdown, .k-datepicker, .k-numerictextbox {
+        border-radius: 6px !important;
+    }
+    .k-dropdown-wrap, .k-picker-wrap, .k-numeric-wrap {
+        border-color: #cbd5e1 !important;
+        background: #ffffff !important;
+        box-shadow: none !important;
+        padding: 2px 0 !important;
+    }
+    .k-dropdown-wrap .k-input, .k-picker-wrap .k-input, .k-numeric-wrap .k-input {
+        padding: 8px 12px !important;
+        height: auto !important;
+        color: #1e293b !important;
+    }
+    .k-dropdown-wrap.k-state-focused, .k-picker-wrap.k-state-focused, .k-numeric-wrap.k-state-focused {
+        border-color: #3b82f6 !important;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15) !important;
+    }
+
+    /* Layout Utility helpers */
+    .margin-top-md {
+        margin-top: 12px;
+    }
+    .modern-toggle {
+        padding: 6px 0;
+    }
+    .text-danger {
+        color: #ef4444;
+        font-size: 12px;
+        margin-top: 6px;
+        display: block;
+    }
+
+    /* Modal Context Styling Overrides (Native Named Buttons Styling) */
+    .k-window-titlebar {
+        background: #ffffff !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+        padding: 16px 24px !important;
+    }
+    .k-window-title {
+        color: #0f172a !important;
+        font-weight: 600 !important;
+        font-size: 16px !important;
+    }
+    .k-edit-form-container {
+        width: 100% !important;
+        max-width: 780px;
+        padding: 0 !important;
+    }
+
+    /* Ensuring Window Action Buttons use structured plain text layout clearly */
+    .k-edit-buttons {
+        background: #f8fafc !important;
+        border-top: 1px solid #e2e8f0 !important;
+        padding: 16px 24px !important;
+        text-align: right;
+    }
+    .k-edit-buttons .k-button {
+        padding: 8px 18px !important;
+        font-weight: 500 !important;
+        border-radius: 6px !important;
+        font-size: 14px !important;
+    }
+    .k-edit-buttons .k-primary {
+        background: #3b82f6 !important;
+        border-color: #3b82f6 !important;
+        color: #ffffff !important;
+    }
+
+    @@media (max-width: 768px) {
+        .modern-editor { padding: 16px; }
+    }
+</style>

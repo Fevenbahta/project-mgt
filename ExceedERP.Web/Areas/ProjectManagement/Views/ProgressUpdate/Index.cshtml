@@ -1,0 +1,351 @@
+@using System.Collections
+@using ExceedERP.Core.Domain.ProjectManagement
+@using ExceedERP.Web.Areas.ProjectManagement.Controllers
+
+@{ Html.RenderPartial("~/Views/Shared/_PMContextNav.cshtml", new ViewDataDictionary { { "ActiveSection", "control" }, { "ActivePage", "ProgressUpdate" } }); }
+
+<h4><i class="fa fa-bar-chart"></i> Progress Updates</h4>
+<p class="text-muted" style="margin-bottom:10px">
+    Period roll-ups built from <strong>Actual Work</strong> entries.
+    Approving a record writes <em>Cumulative %</em> and <em>Cumulative Cost</em>
+    back to the linked <strong>Monthly Plan</strong>.
+</p>
+
+@* ── Project filter ── *@
+<div class="row" style="margin-bottom:12px">
+    <div class="col-sm-4">
+        <label class="k-label">Filter by Project</label>
+        @(Html.Kendo().DropDownList()
+            .Name("puProjectFilter")
+            .OptionLabel("-- All Projects --")
+            .DataTextField("ProjectName")
+            .DataValueField("ProjectInfoId")
+            .BindTo((IEnumerable)ViewData["Projects"])
+            .Events(e => e.Change("onPuProjectChange"))
+            .HtmlAttributes(new { style = "width:100%" })
+        )
+    </div>
+</div>
+
+@(Html.Kendo().Grid<ProgressUpdateViewModel>()
+    .Name("puGrid")
+    .Columns(columns =>
+    {
+        columns.Bound(c => c.PlanDisplay).Title("Monthly Plan").Width(120);
+        columns.Bound(c => c.WbsDisplay).Title("WBS Element").Width(190);
+        columns.Bound(c => c.PeriodFrom).Format("{0:MM/dd/yy}").Width(95).Title("From");
+        columns.Bound(c => c.PeriodTo).Format("{0:MM/dd/yy}").Width(95).Title("To");
+        columns.Bound(c => c.PlannedPercent).Title("Plan %").Format("{0:n1}").Width(75);
+        columns.Bound(c => c.PeriodPercent).Title("Period %").Format("{0:n1}").Width(80);
+        columns.Bound(c => c.CumulativePercent).Title("Cum. %").Format("{0:n1}").Width(75)
+            .ClientTemplate("<strong>#= kendo.format(\"{0:n1}\", CumulativePercent) #%</strong>");
+        columns.Bound(c => c.VariancePercent).Title("Var %").Format("{0:n1}").Width(75)
+            .ClientTemplate("<span style='color:#= VariancePercent >= 0 ? \"green\" : \"red\" #'>" +
+                            "#= kendo.format(\"{0:n1}\", VariancePercent) #%</span>");
+        columns.Bound(c => c.PeriodActualCost).Title("Period Cost").Format("{0:N2}").Width(110);
+        columns.Bound(c => c.CumulativeActualCost).Title("Cum. Cost").Format("{0:N2}").Width(110);
+        columns.Bound(c => c.Status).Width(90)
+            .ClientTemplate("<span class='label #= statusClass(Status) #'>#= statusLabel(Status) #</span>");
+        columns.Bound(c => c.SubmittedBy).Title("By").Width(100);
+        columns.Command(c =>
+        {
+            c.Edit();
+            c.Custom("Approve").Text("✓").Click("approvePu").HtmlAttributes(new { title = "Approve & push to plan", style = "color:green" });
+            c.Custom("Reject").Text("✗").Click("rejectPu").HtmlAttributes(new { title = "Reject", style = "color:red" });
+            c.Destroy();
+        }).Width(195);
+    })
+    .ToolBar(t =>
+    {
+        t.Create().Text("New Progress Update");
+        t.Custom().Text("⚡ Roll-up from Actual Work").HtmlAttributes(new { id = "btnRollup", @class = "k-button" });
+        t.Excel();
+    })
+    .Editable(e => e.Mode(GridEditMode.PopUp)
+        .Window(w => w.Width(780).Title("Progress Update"))
+        .TemplateName("ProgressUpdateTemplate"))
+    .ClientDetailTemplateId("actualWorkDetail")
+    .Pageable(p => p.Refresh(true).PageSizes(new[] { 15, 30, 50 }))
+    .Sortable().Filterable().Scrollable(s => s.Height(500))
+    .DataSource(ds => ds
+        .Ajax()
+        .ServerOperation(false)
+        .Model(m =>
+        {
+            m.Id(p => p.ProgressUpdateId);
+            m.Field(p => p.PlanDisplay).Editable(false);
+            m.Field(p => p.WbsDisplay).Editable(false);
+            m.Field(p => p.PeriodFrom).DefaultValue(DateTime.Today.AddDays(-30));
+            m.Field(p => p.PeriodTo).DefaultValue(DateTime.Today);
+        })
+        .Read(r  => r.Action("ProgressUpdate_Read",    "ProgressUpdate").Data("getPuProjectId"))
+        .Create(c => c.Action("ProgressUpdate_Create",  "ProgressUpdate"))
+        .Update(u => u.Action("ProgressUpdate_Update",  "ProgressUpdate"))
+        .Destroy(d => d.Action("ProgressUpdate_Destroy","ProgressUpdate"))
+        .Sort(s => s.Add(m => m.PeriodTo).Descending())
+        .PageSize(15)
+    )
+)
+
+@* ── Drill-down: Actual Work for this plan period ── *@
+<script id="actualWorkDetail" type="text/kendo-tmpl">
+    @(Html.Kendo().Grid<ActualWorkViewModel>()
+        .Name("awDetail_#=ProgressUpdateId#")
+        .Columns(cols =>
+        {
+            cols.Bound(c => c.WorkDate).Format("{0:MM/dd/yyyy}").Width(100).Title("Date");
+            cols.Bound(c => c.WorkType).Width(90).Title("Type")
+                .ClientTemplate("#= workTypeLabel(WorkType) #");
+            cols.Bound(c => c.Description);
+            cols.Bound(c => c.ActualQuantity).Title("Qty").Format("{0:n2}").Width(80);
+            cols.Bound(c => c.Unit).Width(60);
+            cols.Bound(c => c.HoursSpent).Title("Hours").Format("{0:n1}").Width(70);
+            cols.Bound(c => c.Amount).Format("{0:N2}").Width(100);
+            cols.Bound(c => c.RecordedBy).Title("By").Width(110);
+        })
+        .DataSource(ds => ds
+            .Ajax()
+            .Read(r => r.Action("ActualWork_Read", "ActualWork", new { id = "#=ProjectInfoId#" }))
+        )
+     .Sortable().Pageable(p => p.Refresh(true))
+        .ToClientTemplate()
+    )
+</script>
+
+@* ── Roll-up modal ── *@
+<div id="rollupModal" style="display:none;padding:20px;min-width:420px">
+    <div class="form-group">
+        <label class="k-label">Monthly Plan <span style="color:red">*</span></label>
+        <select id="rollupPlanId" style="width:100%"></select>
+    </div>
+    <div class="row">
+        <div class="col-sm-6">
+            <div class="form-group">
+                <label class="k-label">Period From</label>
+                <input id="rollupFrom" type="date" class="k-textbox" style="width:100%">
+            </div>
+        </div>
+        <div class="col-sm-6">
+            <div class="form-group">
+                <label class="k-label">Period To</label>
+                <input id="rollupTo" type="date" class="k-textbox" style="width:100%">
+            </div>
+        </div>
+    </div>
+    <button class="k-button k-primary" onclick="doRollup()">Calculate</button>
+    <hr>
+    <div id="rollupResult" style="display:none">
+        <table class="table table-condensed">
+            <tr><th>Work Entries Found</th><td id="rrCount">-</td></tr>
+            <tr><th>Period Actual Cost</th><td id="rrCost">-</td></tr>
+            <tr><th>Period % Achieved</th><td id="rrPeriodPct">-</td></tr>
+            <tr><th>Cumulative %</th><td id="rrCumPct">-</td></tr>
+            <tr><th>Variance %</th><td id="rrVar">-</td></tr>
+        </table>
+        <button class="k-button k-primary" onclick="createFromRollup()">
+            <i class="fa fa-plus"></i> Create Progress Update from these values
+        </button>
+    </div>
+</div>
+
+<script>
+    // ── Status helpers ────────────────────────────────────────────────────────
+    var puStatuses = { 0: "Draft", 1: "Submitted", 2: "Reviewed", 3: "Approved", 4: "Rejected" };
+    var puStatusCls = { 0: "label-default", 1: "label-info", 2: "label-warning", 3: "label-success", 4: "label-danger" };
+    function statusLabel(v) { return puStatuses[v] || v; }
+    function statusClass(v) { return puStatusCls[v] || "label-default"; }
+
+    var workTypes = { 0: "Labour", 1: "Equipment", 2: "Material", 3: "Other" };
+    function workTypeLabel(v) { return workTypes[v] || v; }
+
+    // ── Filter ────────────────────────────────────────────────────────────────
+    function getPuProjectId() {
+        var v = $("#puProjectFilter").data("kendoDropDownList").value();
+        return v ? { id: v } : {};
+    }
+    function onPuProjectChange() {
+        $("#puGrid").data("kendoGrid").dataSource.read();
+    }
+
+    // ── Approve ───────────────────────────────────────────────────────────────
+    function approvePu(e) {
+        e.preventDefault();
+        var data = $("#puGrid").data("kendoGrid").dataItem($(e.target).closest("tr"));
+        if (data.Status === 3) { alert("Already approved."); return; }
+        if (!confirm("Approve this update? This will write Cumulative % and Cost back to the Monthly Plan.")) return;
+        $.post("/ProjectManagement/ProgressUpdate/Approve", { id: data.ProgressUpdateId }, function (r) {
+            if (!r.success) { alert(r.message); return; }
+            $("#puGrid").data("kendoGrid").dataSource.read();
+        });
+    }
+
+    // ── Reject ────────────────────────────────────────────────────────────────
+    function rejectPu(e) {
+        e.preventDefault();
+        var data = $("#puGrid").data("kendoGrid").dataItem($(e.target).closest("tr"));
+        var reason = prompt("Rejection reason:");
+        if (!reason) return;
+        $.post("/ProjectManagement/ProgressUpdate/Reject", { id: data.ProgressUpdateId, reason: reason }, function (r) {
+            if (r.success) $("#puGrid").data("kendoGrid").dataSource.read();
+        });
+    }
+
+    // ── Editor Template Functions (Must be global) ─────────────────────────
+    // These functions are called from the editor template
+    window.onPuEditorPlanChanged = function () {
+        var planDdl = $("#MonthlyPlanId").data("kendoDropDownList");
+        if (!planDdl || !planDdl.value()) return;
+
+        var item = planDdl.dataSource.data().find(function (d) {
+            return d.MonthlyPlanId == planDdl.value();
+        });
+        var wbsDdl = $("#WbsElementId").data("kendoDropDownList");
+        if (!wbsDdl || !item) return;
+
+        if (item.WbsElementId) {
+            wbsDdl.dataSource.read().done(function () { wbsDdl.value(item.WbsElementId); });
+        } else {
+            wbsDdl.value(null); wbsDdl.dataSource.read();
+        }
+    };
+
+    window.getPuEditorPlanFilter = function () {
+        var sel = $("#puEditorProject").data("kendoDropDownList");
+        return { projectInfoId: sel ? sel.value() : 0 };
+    };
+
+    window.getPuEditorWbsFilter = function () {
+        var sel = $("#puEditorProject").data("kendoDropDownList");
+        return { projectInfoId: sel ? sel.value() : 0 };
+    };
+
+    // ── Variance auto-compute ─────────────────────────────────────────────────
+    function recalcPuVariance() {
+        var planned = $("#PlannedPercent").data("kendoNumericTextBox");
+        var cumul = $("#CumulativePercent").data("kendoNumericTextBox");
+        var varFld = $("#VariancePercent").data("kendoNumericTextBox");
+        if (planned && cumul && varFld)
+            varFld.value((cumul.value() || 0) - (planned.value() || 0));
+    }
+
+    // ── Editor Template Initialization ──────────────────────────────────────
+    // This function will be called when the editor popup opens
+    function initProgressUpdateEditor() {
+        setTimeout(function () {
+            // Build project selector
+            var sel = $("#puEditorProject");
+            if (sel.length && !sel.data("kendoDropDownList")) {
+                $.getJSON("/ProjectManagement/ProjectManagementDataProvider/GetAllProjectInfos",
+                    function (data) {
+                        sel.empty();
+                        sel.append($("<option>").val("").text("Select project..."));
+                        $.each(data, function (_, p) {
+                            sel.append($("<option>").val(p.ProjectInfoId).text(p.ProjectName));
+                        });
+
+                        sel.kendoDropDownList({
+                            filter: "contains",
+                            change: function () {
+                                var planDdl = $("#MonthlyPlanId").data("kendoDropDownList");
+                                var wbsDdl = $("#WbsElementId").data("kendoDropDownList");
+                                if (planDdl) { planDdl.value(null); planDdl.dataSource.read(); }
+                                if (wbsDdl) { wbsDdl.value(null); wbsDdl.dataSource.read(); }
+                            }
+                        });
+                    });
+            }
+
+            // Set up variance calculation
+            $("#PlannedPercent, #CumulativePercent").off("change").on("change", recalcPuVariance);
+            recalcPuVariance();
+        }, 400);
+    }
+
+    // ── Roll-up modal ─────────────────────────────────────────────────────────
+    var rollupWindow;
+    var rollupData = null;
+
+    $(function () {
+        rollupWindow = $("#rollupModal").kendoWindow({
+            title: "Roll-up from Actual Work",
+            modal: true, visible: false, width: 480
+        }).data("kendoWindow");
+
+        // Set default dates
+        var today = new Date();
+        var firstOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+        $("#rollupFrom").val(firstOfMonth.toISOString().split("T")[0]);
+        $("#rollupTo").val(today.toISOString().split("T")[0]);
+
+        $("#btnRollup").on("click", function () {
+            // Load plan selector
+            var projId = $("#puProjectFilter").data("kendoDropDownList").value();
+            $.getJSON("/ProjectManagement/ProjectManagementDataProvider/GetMonthlyPlansByProject",
+                { projectInfoId: projId || 0 },
+                function (plans) {
+                    var sel = $("#rollupPlanId").empty().append('<option value="">-- Select Plan --</option>');
+                    $.each(plans, function (_, p) { sel.append($("<option>").val(p.MonthlyPlanId).text(p.Display)); });
+                    if (!$("#rollupPlanId").data("kendoDropDownList"))
+                        sel.kendoDropDownList({ filter: "contains" });
+                    else
+                        sel.data("kendoDropDownList").setDataSource(plans.map(function (p) { return { text: p.Display, value: p.MonthlyPlanId }; }));
+                    $("#rollupResult").hide();
+                    rollupWindow.center().open();
+                });
+        });
+    });
+
+    function doRollup() {
+        var planId = $("#rollupPlanId").val() || ($("#rollupPlanId").data("kendoDropDownList") && $("#rollupPlanId").data("kendoDropDownList").value());
+        var from = $("#rollupFrom").val();
+        var to = $("#rollupTo").val();
+        if (!planId || !from || !to) { alert("Please fill all fields."); return; }
+
+        $.getJSON("/ProjectManagement/ProgressUpdate/RollUpFromActualWork",
+            { monthlyPlanId: planId, periodFrom: from, periodTo: to },
+            function (r) {
+                rollupData = { monthlyPlanId: parseInt(planId), periodFrom: from, periodTo: to, result: r };
+                $("#rrCount").text(r.workEntryCount);
+                $("#rrCost").text(kendo.format("{0:N2}", r.periodActualCost));
+                $("#rrPeriodPct").text(kendo.format("{0:n2}", r.periodPercent) + "%");
+                $("#rrCumPct").text(kendo.format("{0:n2}", r.cumulativePercent) + "%");
+                var varPct = r.cumulativePercent - r.plannedPercent;
+                $("#rrVar").html("<span style='color:" + (varPct >= 0 ? "green" : "red") + "'>" +
+                    kendo.format("{0:n2}", varPct) + "%</span>");
+                $("#rollupResult").show();
+            });
+    }
+
+    function createFromRollup() {
+        if (!rollupData) return;
+        var r = rollupData.result;
+        var payload = {
+            MonthlyPlanId: rollupData.monthlyPlanId,
+            PeriodFrom: rollupData.periodFrom,
+            PeriodTo: rollupData.periodTo,
+            PlannedPercent: r.plannedPercent,
+            PeriodPercent: r.periodPercent,
+            CumulativePercent: r.cumulativePercent,
+            VariancePercent: r.cumulativePercent - r.plannedPercent,
+            PeriodActualCost: r.periodActualCost,
+            CumulativeActualCost: r.cumulativeActualCost,
+            Status: 0
+        };
+        $("#puGrid").data("kendoGrid").dataSource.insert(0, payload);
+        $("#puGrid").data("kendoGrid").dataSource.sync();
+        rollupWindow.close();
+    }
+
+    // ── Hook into Kendo's edit event to initialize the editor ──────────────
+    $(function () {
+        $("#puGrid").data("kendoGrid").bind("edit", function (e) {
+            // Wait for the popup to render
+            setTimeout(function () {
+                // Check if this is the create/edit popup
+                if ($("#puEditorProject").length) {
+                    initProgressUpdateEditor();
+                }
+            }, 100);
+        });
+    });
+</script>

@@ -1,0 +1,146 @@
+@model ExceedERP.Core.Domain.ProjectManagement.WbsEstimate
+@using ExceedERP.Helpers.Common
+
+<form id="lineForm" method="post">
+
+    {{* ── Agreement cost ceiling info banner (shown once WBS element is picked) ── *}}
+    <div class="row" style="margin-bottom:8px;">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-10">
+            <div id="estimateAgreementInfo" style="display:none; padding:7px 12px; border-radius:4px; font-size:12px; background:#d4edda; border:1px solid #c3e6cb; color:#155724;">
+                <i class="fa fa-info-circle"></i>
+                <span id="estAgreeText"></span>
+                &nbsp;|&nbsp;
+                <span id="estRunningText"></span>
+                &nbsp;|&nbsp;
+                <b>Remaining: <span id="estRemainingText"></span></b>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-1">
+            <div class="k-label">
+                @Html.HiddenFor(model => model.WbsEstimateId)
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">
+                    @(Html.LabelFor(model => model.WbsElementId))
+                </div>
+                <div>
+                    @(Html.Kendo().DropDownListFor(model => model.WbsElementId)
+                        .HtmlAttributes(new { id = "WbsElementIdDropDown" })
+                        .OptionLabel(" --Select--")
+                        .DataTextField("WbsName")
+                        .DataValueField("WbsElementId")
+                        .DataSource(d => d.Read(r => r.Action("GetAllWbsElements", "ProjectManagementDataProvider", new { Area = "ProjectManagement" }).Data("sendForgery")))
+                        .Filter(FilterType.Contains)
+                        .ValuePrimitive(true)
+                        .Events(e => e.Change("onWbsElementChanged"))
+                    )
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">
+                    @(Html.LabelFor(model => model.ResourceType))
+                </div>
+                <div>
+                    @(Html.Kendo().DropDownListFor(m => m.ResourceType)
+                        .DataTextField("Text")
+                        .DataValueField("Value")
+                        .BindTo(ExceedERP.Helpers.Common.EnumExtension.EnumToSelectList(typeof(ExceedERP.Core.Domain.ProjectManagement.EstimateResourceType)))
+                        .ValuePrimitive(true)
+                    )
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">
+                    @(Html.LabelFor(model => model.CostCategoryId))
+                </div>
+                <div>
+                    @(Html.Kendo().DropDownListFor(model => model.CostCategoryId)
+                        .Name("CostCategoryId")
+                        .OptionLabel(" --Select--")
+                        .DataTextField("Description")
+                        .DataValueField("CostCategoryId")
+                        .BindTo((System.Collections.IEnumerable)ViewData["CostCategories"])
+                        .Filter(FilterType.Contains)
+                        .ValuePrimitive(true)
+                    )
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-8">
+            <div class="form-group">
+                <div class="k-label">
+                    @(Html.LabelFor(model => model.ItemDescription))
+                </div>
+                <div>
+                    @(Html.Kendo().TextBoxFor(model => model.ItemDescription).HtmlAttributes(new { style = "width:96%" }))
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">
+                    @(Html.LabelFor(model => model.Unit))
+                </div>
+                <div>
+                    @(Html.Kendo().TextBoxFor(model => model.Unit))
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">
+                    @(Html.LabelFor(model => model.Quantity))
+                </div>
+                <div>
+                    @(Html.Kendo().NumericTextBoxFor(model => model.Quantity).Format("n2").Events(e => e.Change("onQtyOrRateChange")))
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">
+                    @(Html.LabelFor(model => model.Rate))
+                </div>
+                <div>
+                    @(Html.Kendo().NumericTextBoxFor(model => model.Rate).Format("n2").Events(e => e.Change("onQtyOrRateChange")))
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">Estimated Amount (auto)</div>
+                <div>
+                    <input id="estimatedAmountPreview" class="k-textbox" readonly style="width:90%; background:#f8f9fa; font-weight:600;" value="0.00" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+</form>
+

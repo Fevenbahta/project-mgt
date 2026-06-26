@@ -1,0 +1,81 @@
+@using ExceedERP.Core.Localization
+@using ExceedERP.Core.Domain.ProjectManagement
+
+@{
+    Html.RenderPartial("~/Views/Shared/_PMContextNav.cshtml", new ViewDataDictionary { { "ActiveSection", "control" }, { "ActivePage", "ResourceRequest" } });
+}
+
+@Html.Hidden("projectIdHidden", ViewData["ProjectId"] ?? 0)
+
+@(Html.Kendo().Grid<ResourceRequest>()
+        .Name("resourceRequestGrid")
+        .Columns(columns =>
+        {
+            columns.Bound(c => c.ProjectInfoId).Hidden();
+            columns.Bound(c => c.RequestType).Width(130);
+            columns.Bound(c => c.ItemDescription).Width(180);
+            columns.Bound(c => c.Unit).Width(80);
+            columns.Bound(c => c.RequestedQuantity).Width(120);
+            columns.Bound(c => c.ApprovedQuantity).Width(120);
+            columns.Bound(c => c.RequiredByDate).Format("{0:MM/dd/yyyy}").Width(130);
+            columns.Bound(c => c.RequestedBy).Width(140);
+            columns.Bound(c => c.ReviewedBy).Width(140);
+            columns.Bound(c => c.ApprovedBy).Width(140);
+            columns.Bound(c => c.Status).Width(150);
+            columns.Command(command => { command.Edit(); command.Destroy(); }).Width(180);
+        })
+        .ToolBar(toolbar =>
+        {
+            toolbar.Create().Text(Resources.ActionButton_AddNewRecord);
+            toolbar.Excel();
+        })
+        .Editable(editable => editable
+            .Mode(GridEditMode.PopUp)
+            .TemplateName("ResourceRequestEditor")
+            .Window(w => w.Title("Resource Request").Width(550))
+        )
+        .Sortable()
+        .Filterable()
+        .Pageable(p => p.Refresh(true).PageSizes(true))
+        .Scrollable(s => s.Height(550))
+        .DataSource(dataSource => dataSource
+            .Ajax()
+            .PageSize(25)
+            .Model(model =>
+            {
+                model.Id(p => p.ResourceRequestId);
+                model.Field(p => p.RequestedBy).Editable(false);
+                model.Field(p => p.RequestedDate).Editable(false);
+                model.Field(p => p.ReviewedBy).Editable(false);
+                model.Field(p => p.ReviewedDate).Editable(false);
+                model.Field(p => p.ApprovedBy).Editable(false);
+                model.Field(p => p.ApprovedDate).Editable(false);
+                model.Field(p => p.Status).Editable(false);
+                model.Field(p => p.ApprovedQuantity).Editable(false);
+            })
+            .Read(read => read.Action("ResourceRequest_Read", "ResourceRequest").Data("getProjectIdFromContext"))
+            .Create(create => create.Action("ResourceRequest_Create", "ResourceRequest"))
+            .Update(update => update.Action("ResourceRequest_Update", "ResourceRequest"))
+            .Destroy(destroy => destroy.Action("ResourceRequest_Destroy", "ResourceRequest"))
+        )
+)
+
+<script>
+    function getProjectIdFromContext() {
+        var projectId = $("#projectIdHidden").val();
+        return { id: projectId ? parseInt(projectId) : 0 };
+    }
+
+    // Review / Approve action buttons
+    function reviewRequest(id) {
+        $.post("/ProjectManagement/ResourceRequest/Review", { id: id }, function () {
+            $("#resourceRequestGrid").data("kendoGrid").dataSource.read();
+        });
+    }
+
+    function approveRequest(id, approvedQuantity) {
+        $.post("/ProjectManagement/ResourceRequest/Approve", { id: id, approvedQuantity: approvedQuantity }, function () {
+            $("#resourceRequestGrid").data("kendoGrid").dataSource.read();
+        });
+    }
+</script>

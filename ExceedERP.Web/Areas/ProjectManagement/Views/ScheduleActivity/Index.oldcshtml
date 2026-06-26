@@ -1,0 +1,125 @@
+@using System.Collections
+@using ExceedERP.Web.Areas.ProjectManagement.Models
+@{ Html.RenderPartial("~/Views/Shared/_PMContextNav.cshtml", new ViewDataDictionary { { "ActiveSection", "schedule" }, { "ActivePage", "ScheduleActivity" } }); }
+<h4><i class="fa fa-calendar"></i> Project Scheduling</h4>
+<div class="row" style="margin-bottom:15px;">
+    <div class="col-sm-4">
+        <label>Project</label>
+        @(Html.Kendo().DropDownList()
+                                    .Name("projectFilter")
+                                    .OptionLabel("Select a project..")
+                                    .DataTextField("ProjectName")
+                                    .DataValueField("ProjectInfoId")
+                                    .DataSource(d => d.Read(r => r.Action("GetAllProjectInfos", "ProjectManagementDataProvider", new { Area = "ProjectManagement" }).Data("sendForgery")))
+                                    .Filter(FilterType.Contains)
+                                    .Events(e => e.Change("onProjectFilterChange"))
+        )
+    </div>
+    <div class="col-sm-4" style="padding-top:24px;">
+        <button id="generateBaselineBtn" class="k-button k-primary" onclick="generateBaseline()">
+            <i class="fa fa-flag"></i> Generate / Revise Baseline
+        </button>
+    </div>
+</div>
+
+@(Html.Kendo().Gantt<GanttTaskViewModel, GanttDependencyViewModel>()
+                .Name("gantt")
+                .Columns(columns =>
+                {
+                    columns.Bound(c => c.Title).Title("Activity").Width(260);
+                    columns.Bound(c => c.Start).Title("Start").Format("{0:MM/dd/yyyy}").Width(110);
+                    columns.Bound(c => c.End).Title("End").Format("{0:MM/dd/yyyy}").Width(110);
+                    columns.Bound(c => c.PercentComplete).Title("% Done").Width(80);
+                })
+                .Views(views =>
+                {
+                    views.DayView();
+                    views.WeekView(w => w.Selected(true));
+                    views.MonthView();
+                })
+                .Editable(true)
+                .Height(600)
+                .DataSource(ds => ds
+                    .Model(m =>
+                    {
+                        m.Id(f => f.Id);
+                        m.ParentId(f => f.ParentId);
+
+            // Explicitly map properties to align Kendo UI's requirements
+            // with your GanttTaskViewModel C# structure:
+            m.Field(f => f.Start);
+                        m.Field(f => f.End);
+                        m.Field(f => f.Title);
+                        m.Field(f => f.PercentComplete);
+                        m.Field(f => f.Summary);
+                        m.Field(f => f.OrderId);
+                        m.Field(f => f.Expanded).DefaultValue(true);
+                    })
+                    .Read(r => r.Action("Gantt_Read", "ScheduleActivity").Data("filterByGanttProject"))
+                    .Create(c => c.Action("Gantt_Create", "ScheduleActivity").Data("sendForgery"))
+                    .Update(u => u.Action("Gantt_Update", "ScheduleActivity").Data("sendForgery"))
+                    .Destroy(d => d.Action("Gantt_Destroy", "ScheduleActivity").Data("sendForgery"))
+                )
+                .DependenciesDataSource(ds => ds
+                    .Model(m =>
+                    {
+                        m.Id(f => f.Id);
+                        m.Field(f => f.PredecessorId);
+                        m.Field(f => f.SuccessorId);
+                        m.Field(f => f.Type);
+                    })
+                    .Read(r => r.Action("GanttDependency_Read", "ScheduleActivity").Data("filterByGanttProject"))
+                    .Create(c => c.Action("GanttDependency_Create", "ScheduleActivity").Data("sendForgery"))
+                    .Destroy(d => d.Action("GanttDependency_Destroy", "ScheduleActivity").Data("sendForgery"))
+                ))
+
+<script>
+    var selectedProjectId = 0;
+
+    function onProjectFilterChange() {
+        var dd = $("#projectFilter").data("kendoDropDownList");
+        if (dd) {
+            selectedProjectId = dd.value() ? parseInt(dd.value()) : 0;
+            var gantt = $("#gantt").data("kendoGantt");
+            if (gantt) {
+                gantt.dataSource.read();
+                gantt.dependencies.dataSource.read();
+            }
+        }
+    }
+
+    function filterByGanttProject() {
+        return { projectInfoId: selectedProjectId };
+    }
+
+    function generateBaseline() {
+        if (!selectedProjectId) {
+            alert("Please select a project first.");
+            return;
+        }
+
+        var reason = prompt("Enter revision reason (leave blank for initial baseline):", "");
+        if (reason === null) return;
+
+        $.ajax({
+            url: '@Url.Action("GenerateBaseline", "ScheduleActivity")',
+            type: "POST",
+            data: {
+                projectInfoId: selectedProjectId,
+                revisionReason: reason,
+                __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+            },
+            success: function (result) {
+                alert(result.message || "Baseline generated.");
+                var gantt = $("#gantt").data("kendoGantt");
+                if (gantt) {
+                    gantt.dataSource.read();
+                    gantt.dependencies.dataSource.read();
+                }
+            },
+            error: function () {
+                alert("Error generating baseline.");
+            }
+        });
+    }
+</script>

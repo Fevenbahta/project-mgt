@@ -1,0 +1,342 @@
+@model ExceedERP.Core.Domain.ProjectManagement.WbsEstimate
+@using ExceedERP.Helpers.Common
+
+@{ Html.RenderPartial("~/Views/Shared/_PMContextNav.cshtml", new ViewDataDictionary { { "ActiveSection", "wbs" }, { "ActivePage", "WbsEstimate" } }); }
+
+<h4><i class="fa fa-calculator"></i> WBS Estimates (Quantities &amp; Rates)</h4>
+
+{{* ── Project selector + Agreement price banner ── *}}
+<div class="row" style="margin-bottom:15px;">
+    <div class="col-sm-4">
+        <label class="k-label">Project</label>
+        @(Html.Kendo().DropDownList()
+            .Name("estimateProjectFilter")
+            .OptionLabel(" --Select Project--")
+            .DataTextField("ProjectName")
+            .DataValueField("ProjectInfoId")
+            .DataSource(d => d.Read(r => r.Action("GetAllProjectInfos", "ProjectManagementDataProvider", new { Area = "ProjectManagement" }).Data("sendForgery")))
+            .Filter(FilterType.Contains)
+            .Events(e => e.Change("onEstimateProjectChange"))
+        )
+    </div>
+    <div class="col-sm-8" style="padding-top:22px;">
+        <div id="agreementBanner" style="display:none; padding:8px 14px; border-radius:4px; font-size:13px;">
+            <span id="agreementText"></span>
+            <span id="estimateTotalText" style="margin-left:20px;"></span>
+            <span id="estimateRemainingText" style="margin-left:20px; font-weight:600;"></span>
+        </div>
+        <div id="noAgreementBanner" style="display:none; padding:8px 14px; background:#fff3cd; border:1px solid #ffc107; border-radius:4px; font-size:13px; color:#856404;">
+            <i class="fa fa-exclamation-triangle"></i> No project agreement found. Add an agreement first to enforce the cost ceiling.
+        </div>
+    </div>
+</div>
+
+@(Html.Kendo().Grid<ExceedERP.Core.Domain.ProjectManagement.WbsEstimate>()
+        .Name("grid")
+        .Columns(columns =>
+        {
+            columns.ForeignKey(e => e.WbsElementId, (IEnumerable)ViewData["WbsElements"], "WbsElementId", "WbsName").Width(170);
+            columns.Bound(c => c.ItemDescription).Width(180);
+            columns.Bound(c => c.ResourceType).Width(110);
+            columns.Bound(c => c.Unit).Width(80);
+            columns.Bound(c => c.Quantity).Width(100).Format("{0:N2}");
+            columns.Bound(c => c.Rate).Width(100).Format("{0:N2}");
+            columns.Bound(c => c.EstimatedAmount).Width(130).Format("{0:N2}").ClientFooterTemplate("Total: #=kendo.format('{0:N2}', sum)#");
+            columns.Command(command => { command.Edit(); command.Destroy(); }).Width(200);
+        })
+        .ToolBar(toolbar =>
+        {
+            toolbar.Create();
+            toolbar.Excel();
+        })
+        .Events(ev => ev
+            .DataBound("onEstimateDataBound")
+            .Edit("onWbsEstimateEdit")
+            .Save("onEstimateSave")
+        )
+        .Scrollable(s => s.Height(600))
+        .Sortable()
+        .Filterable()
+        .Editable(editable => editable.Mode(GridEditMode.PopUp)
+            .Window(w => w.Width(700).Title("WBS Estimate Form"))
+            .TemplateName("WbsEstimateTemplate"))
+        .Pageable(pageable => pageable
+            .Refresh(true)
+            .PageSizes(true)
+            .ButtonCount(5))
+        .DataSource(dataSource => dataSource
+            .Ajax()
+            .Aggregates(aggregates => aggregates.Add(ag => ag.EstimatedAmount).Sum())
+            .Events(ev => ev
+                .Error("error_handler(\"grid\")")
+                .RequestStart("onRequestStart(\"grid\")")
+                .RequestEnd("onEstimateRequestEnd")
+            )
+            .ServerOperation(false)
+            .Model(model =>
+            {
+                model.Id(p => p.WbsEstimateId);
+                model.Field(p => p.WbsElementId).DefaultValue(0);
+                model.Field(p => p.EstimatedAmount).Editable(false);
+            })
+            .Read(read => read.Action("WbsEstimate_Read", "WbsEstimate").Data("filterEstimateByProject"))
+            .Create(create => create.Action("WbsEstimate_Create", "WbsEstimate").Data("sendForgery"))
+            .Update(update => update.Action("WbsEstimate_Update", "WbsEstimate").Data("sendForgery"))
+            .Destroy(destroy => destroy.Action("WbsEstimate_Destroy", "WbsEstimate").Data("sendForgery"))
+            .Sort(sort => sort.Add(m => m.LastModified).Descending())
+            .PageSize(10)
+        )
+)
+
+<script>
+    var selectedEstimateProjectId = 0;
+    var currentAgreedPrice = 0;
+    var currentCurrency = "";
+
+    // ── Project filter ──────────────────────────────────────────────
+    function filterEstimateByProject() {
+        // WbsEstimate_Read accepts an optional WBS element id (id param),
+        // but we filter at the project level via a separate route; pass 0 to read all,
+        // then rely on client-side filtering in onEstimateProjectChange.
+        return kendo.antiForgeryTokens();
+    }
+
+    function onEstimateProjectChange() {
+        var dd = $("#estimateProjectFilter").data("kendoDropDownList");
+        selectedEstimateProjectId = dd && dd.value() ? parseInt(dd.value()) : 0;
+        refreshAgreementBanner();
+
+        // Re-filter the grid client-side by WBS elements belonging to the selected project
+        var grid = $("#grid").data("kendoGrid");
+        if (grid) {
+            if (selectedEstimateProjectId > 0) {
+                grid.dataSource.filter({
+                    field: "WbsElementId",
+                    operator: function (itemWbsId) {
+                        // Check if this WBS element belongs to the selected project
+                        // We stored the wbsElements list in ViewData; use a JS lookup built on DataBound.
+                        return wbsElementProjectMap[itemWbsId] === selectedEstimateProjectId;
+                    }
+                });
+            } else {
+                grid.dataSource.filter([]);
+            }
+        }
+    }
+
+    // Map of WbsElementId -> ProjectInfoId built from the ViewData list rendered inline
+    var wbsElementProjectMap = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(
+        ((IEnumerable<ExceedERP.Core.Domain.ProjectManagement.WbsElement>)ViewData["WbsElements"])
+            .ToDictionary(w => w.WbsElementId, w => w.ProjectInfoId)
+    ));
+
+    // ── Agreement banner ────────────────────────────────────────────
+    function refreshAgreementBanner() {
+        if (!selectedEstimateProjectId) {
+            $("#agreementBanner, #noAgreementBanner").hide();
+            return;
+        }
+
+        $.get('@Url.Action("GetAgreedPriceByProject", "ProjectManagementDataProvider", new { Area = "ProjectManagement" })',
+            { projectInfoId: selectedEstimateProjectId },
+            function (data) {
+                if (!data.found) {
+                    currentAgreedPrice = 0;
+                    currentCurrency = "";
+                    $("#agreementBanner").hide();
+                    $("#noAgreementBanner").show();
+                    return;
+                }
+                currentAgreedPrice = data.agreedPrice;
+                currentCurrency = data.currency;
+                updateBannerTotals();
+                $("#noAgreementBanner").hide();
+                $("#agreementBanner").show();
+            });
+    }
+
+    function updateBannerTotals() {
+        if (!currentAgreedPrice) return;
+
+        // Sum EstimatedAmount from the grid's current data (client-side, fast)
+        var grid = $("#grid").data("kendoGrid");
+        var runningTotal = 0;
+        if (grid) {
+            grid.dataSource.view().forEach(function (item) { runningTotal += item.EstimatedAmount || 0; });
+            // Also include paged-out rows
+            grid.dataSource.data().forEach(function (item) { runningTotal += item.EstimatedAmount || 0; });
+            // Deduplicate (view is a subset of data)
+            runningTotal = 0;
+            grid.dataSource.data().forEach(function (item) {
+                if (!selectedEstimateProjectId || wbsElementProjectMap[item.WbsElementId] === selectedEstimateProjectId)
+                    runningTotal += item.EstimatedAmount || 0;
+            });
+        }
+
+        var remaining = currentAgreedPrice - runningTotal;
+        var pct = currentAgreedPrice > 0 ? (runningTotal / currentAgreedPrice * 100).toFixed(1) : 0;
+        var bannerColor = remaining < 0 ? "#f8d7da" : (remaining < currentAgreedPrice * 0.05 ? "#fff3cd" : "#d4edda");
+        var borderColor = remaining < 0 ? "#f5c6cb" : (remaining < currentAgreedPrice * 0.05 ? "#ffc107" : "#c3e6cb");
+
+        $("#agreementBanner").css({ "background": bannerColor, "border": "1px solid " + borderColor });
+        $("#agreementText").html('<i class="fa fa-handshake-o"></i> <b>Agreed Price:</b> ' + kendo.format('{0:N2}', currentAgreedPrice) + ' ' + currentCurrency);
+        $("#estimateTotalText").html('<b>Estimated So Far:</b> ' + kendo.format('{0:N2}', runningTotal) + ' (' + pct + '%)');
+        $("#estimateRemainingText").html('<b>Remaining:</b> ' + kendo.format('{0:N2}', remaining) + ' ' + currentCurrency)
+            .css("color", remaining < 0 ? "#721c24" : "#155724");
+    }
+
+    // ── Grid events ─────────────────────────────────────────────────
+    function onEstimateDataBound() {
+        updateBannerTotals();
+    }
+
+    function onEstimateSave(e) {
+        // Update banner after a row is saved
+        setTimeout(updateBannerTotals, 300);
+    }
+
+    function onEstimateRequestEnd(e) {
+        if (e.type === "create" || e.type === "update" || e.type === "destroy") {
+            setTimeout(updateBannerTotals, 400);
+        }
+    }
+
+    function onWbsEstimateEdit(e) {
+        if (e.model.isNew()) {
+            setTimeout(function () {
+                var dd = $("#WbsElementIdDropDown").data("kendoDropDownList");
+                if (dd) { dd.value(0); dd.trigger("change"); }
+                // Pre-select project's WBS elements if a project is chosen
+                injectProjectIdIntoWbsDropdown();
+            }, 100);
+        } else {
+            setTimeout(injectProjectIdIntoWbsDropdown, 100);
+        }
+    }
+
+    function injectProjectIdIntoWbsDropdown() {
+        // Nothing extra needed — WbsElement dropdown already filters by project in the template
+    }
+
+    function sendForgery() { return kendo.antiForgeryTokens(); }
+    function error_handler(gridName) { return function (e) { console.log("Error in " + gridName + ":", e); }; }
+    function onRequestStart(gridName) { return function (e) {}; }
+</script>
+<style type="text/css">
+    div.k-edit-form-container { width: auto; }
+    .k-textbox, .k-numerictextbox, .k-dropdown, .k-dropdowntree, .k-datepicker, .k-upload { width: 90%; }
+    .k-picker-wrap .k-input, .k-dropdown .k-dropdown-wrap, .k-dropdowntree .k-dropdown-wrap, .k-numerictextbox .k-input { height: 2.70em; }
+    input.k-textbox { height: 2.80em; }
+</style>
+<script>
+    // Move these to global scope
+    var _estAgreedPrice = 0;
+    var _estCurrency = "";
+    var _estRunningTotal = 0;
+    var _estCurrentItemId = 0;
+
+    // Global function that will be called from the template
+    window.onWbsElementChanged = function() {
+        var wbsId = parseInt($("#WbsElementIdDropDown").data("kendoDropDownList").value()) || 0;
+        if (!wbsId) {
+            $("#estimateAgreementInfo").hide();
+            return;
+        }
+
+        // Load WBS element -> projectInfoId mapping
+        $.get('@Url.Action("GetAllWbsElements", "ProjectManagementDataProvider", new { Area = "ProjectManagement" })',
+            function (wbsList) {
+                var wbs = wbsList.filter(function (w) { return w.WbsElementId === wbsId; })[0];
+                if (!wbs) return;
+                loadAgreementForProject(wbs.ProjectInfoId, wbsId);
+            }
+        );
+    }
+
+    window.loadAgreementForProject = function(projectInfoId, wbsId) {
+        $.get('@Url.Action("GetAgreedPriceByProject", "ProjectManagementDataProvider", new { Area = "ProjectManagement" })',
+            { projectInfoId: projectInfoId },
+            function (data) {
+                if (!data.found) {
+                    $("#estimateAgreementInfo")
+                        .css({ background: "#fff3cd", border: "1px solid #ffc107", color: "#856404" })
+                        .show();
+                    $("#estAgreeText").text("No agreement found for this project");
+                    $("#estRunningText, #estRemainingText").text("");
+                    _estAgreedPrice = 0;
+                    return;
+                }
+
+                _estAgreedPrice = data.agreedPrice;
+                _estCurrency = data.currency;
+
+                $.get('@Url.Action("GetEstimateTotalByProject", "ProjectManagementDataProvider", new { Area = "ProjectManagement" })',
+                    { projectInfoId: projectInfoId },
+                    function (totData) {
+                        _estRunningTotal = totData.total;
+                        updateEstimatePreview();
+                    }
+                );
+
+                $("#estAgreeText").html('<b>Agreed Price:</b> ' + kendo.format('{0:N2}', data.agreedPrice) + ' ' + data.currency);
+                $("#estimateAgreementInfo").css({ background: "#d4edda", border: "1px solid #c3e6cb", color: "#155724" }).show();
+            }
+        );
+    }
+
+    window.onQtyOrRateChange = function() {
+        updateEstimatePreview();
+    }
+
+    window.updateEstimatePreview = function() {
+        var qty = parseFloat($("#Quantity").data("kendoNumericTextBox") ? $("#Quantity").data("kendoNumericTextBox").value() : 0) || 0;
+        var rate = parseFloat($("#Rate").data("kendoNumericTextBox") ? $("#Rate").data("kendoNumericTextBox").value() : 0) || 0;
+        var thisAmount = qty * rate;
+
+        $("#estimatedAmountPreview").val(kendo.format("{0:N2}", thisAmount));
+
+        if (_estAgreedPrice > 0) {
+            var projected = _estRunningTotal + thisAmount;
+            var remaining = _estAgreedPrice - projected;
+            var bannerColor = remaining < 0 ? "#f8d7da" : (remaining < _estAgreedPrice * 0.05 ? "#fff3cd" : "#d4edda");
+            var borderColor = remaining < 0 ? "#f5c6cb" : (remaining < _estAgreedPrice * 0.05 ? "#ffc107" : "#c3e6cb");
+
+            $("#estimateAgreementInfo").css({ background: bannerColor, border: "1px solid " + borderColor });
+            $("#estRunningText").html("Running total: " + kendo.format("{0:N2}", projected));
+            $("#estRemainingText").text(kendo.format("{0:N2}", remaining) + " " + _estCurrency)
+                .css("color", remaining < 0 ? "#721c24" : "inherit");
+        }
+    }
+
+    function onWbsEstimateEdit(e) {
+        if (e.model.isNew()) {
+            setTimeout(function () {
+                var dd = $("#WbsElementIdDropDown").data("kendoDropDownList");
+                if (dd) {
+                    dd.value(0);
+                    dd.trigger("change");
+                }
+            }, 100);
+        }
+        // Set current item ID for edit mode
+        if (!e.model.isNew()) {
+            _estCurrentItemId = e.model.WbsEstimateId;
+        } else {
+            _estCurrentItemId = 0;
+        }
+
+        // Initialize the preview after the editor is fully rendered
+        setTimeout(function() {
+            updateEstimatePreview();
+            var wbsDd = $("#WbsElementIdDropDown").data("kendoDropDownList");
+            if (wbsDd && wbsDd.value()) {
+                onWbsElementChanged();
+            }
+        }, 300);
+    }
+
+    function dataBound() {}
+    function error_handler(gridName) { return function (e) { console.log("Error in " + gridName + ":", e); }; }
+    function onRequestStart(gridName) { return function (e) {}; }
+    function onRequestEnd(gridName) { return function (e) {}; }
+</script>

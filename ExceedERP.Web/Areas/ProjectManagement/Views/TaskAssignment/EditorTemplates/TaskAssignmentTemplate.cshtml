@@ -1,0 +1,87 @@
+@model ExceedERP.Core.Domain.ProjectManagement.TaskAssignment
+
+<form id="lineForm" method="post">
+
+    <div class="row">
+        <div class="col-sm-1">
+            @Html.HiddenFor(m => m.TaskAssignmentId)
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">
+                    @Html.LabelFor(m => m.ProjectInfoId)
+                </div>
+                <div>
+                    @(Html.Kendo().DropDownListFor(m => m.ProjectInfoId)
+                        .OptionLabel("Select project..")
+                        .DataTextField("ProjectName")
+                        .DataValueField("ProjectInfoId")
+                        .Events(e => e.Change("onChangeTaskAssignmentProject"))
+                        .DataSource(d => d.Read(r => r.Action("GetAllProjectInfos", "ProjectManagementDataProvider", new { Area = "ProjectManagement" }).Data("sendForgery")))
+                        .Filter(FilterType.Contains)
+                        .ValuePrimitive(true)
+                    )
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">
+                    @Html.LabelFor(m => m.ProjectTaskId)
+                </div>
+                <div>
+                    @* Cascades off ProjectInfoId via filterTaskAssignmentProject().
+                       NOTE: the existing TaskTemplate.cshtml used elsewhere in the app points at
+                       controller "Tasks" with DataValueField "TasksId" - that controller/field don't
+                       exist (the real controller is ProjectTaskController, real key is
+                       ProjectTaskId), so that dropdown is silently broken too. Fixed here. *@
+                    @(Html.Kendo().DropDownListFor(m => m.ProjectTaskId)
+                        .OptionLabel("Select task..")
+                        .DataTextField("TaskName")
+                        .DataValueField("ProjectTaskId")
+                        .DataSource(d => d.Read(r => r.Action("GetProjectTasks", "ProjectTask").Data("sendForgery").Data("filterTaskAssignmentProject"))
+                        .ServerFiltering(true))
+                        .Enable(false)
+                        .ValuePrimitive(true)
+                    )
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">
+                    @Html.LabelFor(m => m.TaskStatus)
+                </div>
+                <div>
+                    @(Html.Kendo().DropDownListFor(m => m.TaskStatus).BindTo(Enum.GetValues(typeof(ExceedERP.Core.Domain.ProjectManagement.PMTaskStatus))))
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">
+                    @Html.LabelFor(m => m.Percent)
+                </div>
+                <div>
+                    @(Html.Kendo().NumericTextBoxFor(m => m.Percent).Min(0).Max(100).Format("0'%'"))
+                </div>
+            </div>
+        </div>
+    </div>
+
+</form>
+
+<script>
+    function onChangeTaskAssignmentProject() {
+        var taskDropDown = $("#ProjectTaskId").data("kendoDropDownList");
+        taskDropDown.enable(true);
+        taskDropDown.dataSource.read();
+    }
+    function filterTaskAssignmentProject() {
+        return { id: $("#ProjectInfoId").data("kendoDropDownList").value() };
+    }
+</script>

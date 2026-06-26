@@ -1,0 +1,32 @@
+@using ExceedERP.Core.Domain.ProjectManagement.Setup
+<div class="setup-tab-content">
+    <p class="text-muted">Risk Categories with default Probability and Impact .</p>
+    @(Html.Kendo().Grid<RiskCategoryLookup>()
+                .Name("gridRiskCategory")
+                .Columns(columns =>
+                {
+                    columns.Bound(c => c.CategoryCode).Width(130).Title("Code");
+                    columns.Bound(c => c.Description).Width(200);
+                    columns.Bound(c => c.DefaultProbability).Width(130).Title("Def. Probability");
+                    columns.Bound(c => c.DefaultImpact).Width(120).Title("Def. Impact");
+                    columns.Bound(c => c.IsActive).Width(70).Title("Active");
+                    columns.Command(c => { c.Edit(); c.Destroy(); }).Width(180);
+                })
+                .ToolBar(t => { t.Create(); t.Excel(); })
+                .Scrollable(s => s.Height(400))
+                .Sortable().Filterable()
+                .Editable(e => e.Mode(GridEditMode.PopUp)
+                    .TemplateName("RiskCategoryLookupEditor")
+                    .Window(w => w.Width(560).Title("Risk Category")))
+                .Pageable(p => p.Refresh(true).PageSizes(true))
+                .DataSource(ds => ds.Ajax()
+                    .Events(ev => ev.Error("error_handler(\"gridRiskCategory\")"))
+                    .ServerOperation(false)
+                    .Model(m => m.Id(p => p.RiskCategoryLookupId))
+                    .Read(r => r.Action("RiskCategory_Read", "ProjectSetup"))
+                    .Create(r => r.Action("RiskCategory_Create", "ProjectSetup"))
+                    .Update(r => r.Action("RiskCategory_Update", "ProjectSetup"))
+                    .Destroy(r => r.Action("RiskCategory_Destroy", "ProjectSetup"))
+                    .PageSize(10))
+    )
+</div>

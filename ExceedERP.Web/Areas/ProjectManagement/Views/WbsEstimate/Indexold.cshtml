@@ -1,0 +1,83 @@
+@model ExceedERP.Core.Domain.ProjectManagement.WbsEstimate
+@using ExceedERP.Helpers.Common
+
+@{ Html.RenderPartial("~/Views/Shared/_PMContextNav.cshtml", new ViewDataDictionary { { "ActiveSection", "wbs" }, { "ActivePage", "WbsEstimate" } }); }
+
+<h4><i class="fa fa-calculator"></i> WBS Estimates (Quantities &amp; Rates)</h4>
+
+@(Html.Kendo().Grid<ExceedERP.Core.Domain.ProjectManagement.WbsEstimate>()
+        .Name("grid")
+        .Columns(columns =>
+        {
+            columns.ForeignKey(e => e.WbsElementId, (IEnumerable)ViewData["WbsElements"], "WbsElementId", "WbsName").Width(170);
+            columns.Bound(c => c.ItemDescription).Width(180);
+            columns.Bound(c => c.ResourceType).Width(110);
+            columns.Bound(c => c.Unit).Width(80);
+            columns.Bound(c => c.Quantity).Width(100).Format("{0:N2}");
+            columns.Bound(c => c.Rate).Width(100).Format("{0:N2}");
+            columns.Bound(c => c.EstimatedAmount).Width(130).Format("{0:N2}").ClientFooterTemplate("Total: #=sum#");
+            columns.Command(command => { command.Edit(); command.Destroy(); }).Width(200);
+        })
+        .ToolBar(toolbar =>
+        {
+            toolbar.Create();
+            toolbar.Excel();
+        })
+        .Events(ev => ev
+            .DataBound("dataBound")
+            .Edit("onWbsEstimateEdit")
+        )
+        .Scrollable(s => s.Height(600))
+        .Sortable()
+        .Filterable()
+        .Editable(editable => editable.Mode(GridEditMode.PopUp)
+            .Window(w => w.Width(700).Title("WBS Estimate Form"))
+            .TemplateName("WbsEstimateTemplate"))
+        .Pageable(pageable => pageable
+            .Refresh(true)
+            .PageSizes(true)
+            .ButtonCount(5))
+        .DataSource(dataSource => dataSource
+            .Ajax()
+            .Aggregates(aggregates => aggregates.Add(ag => ag.EstimatedAmount).Sum())
+            .Events(ev => ev
+                .Error("error_handler(\"grid\")")
+                .RequestStart("onRequestStart(\"grid\")")
+                .RequestEnd("onRequestEnd(\"grid\")")
+            )
+            .ServerOperation(false)
+            .Model(model =>
+            {
+                model.Id(p => p.WbsEstimateId);
+                model.Field(p => p.WbsElementId).DefaultValue(0);
+                model.Field(p => p.EstimatedAmount).Editable(false);
+            })
+            .Read(read => read.Action("WbsEstimate_Read", "WbsEstimate").Data("sendForgery"))
+            .Create(create => create.Action("WbsEstimate_Create", "WbsEstimate").Data("sendForgery"))
+            .Update(update => update.Action("WbsEstimate_Update", "WbsEstimate").Data("sendForgery"))
+            .Destroy(destroy => destroy.Action("WbsEstimate_Destroy", "WbsEstimate").Data("sendForgery"))
+            .Sort(sort => sort.Add(m => m.LastModified).Descending())
+            .PageSize(10)
+        )
+)
+
+<script>
+    function onWbsEstimateEdit(e) {
+        if (e.model.isNew()) {
+            setTimeout(function () {
+                var dd = $("#WbsElementIdDropDown").data("kendoDropDownList");
+                if (dd) { dd.value(0); dd.trigger("change"); }
+            }, 100);
+        }
+    }
+    function dataBound() {}
+    function error_handler(gridName) { return function (e) { console.log("Error in " + gridName + ":", e); }; }
+    function onRequestStart(gridName) { return function (e) {}; }
+    function onRequestEnd(gridName) { return function (e) {}; }
+</script>
+<style type="text/css">
+    div.k-edit-form-container { width: auto; }
+    .k-textbox, .k-numerictextbox, .k-dropdown, .k-dropdowntree, .k-datepicker, .k-upload { width: 90%; }
+    .k-picker-wrap .k-input, .k-dropdown .k-dropdown-wrap, .k-dropdowntree .k-dropdown-wrap, .k-numerictextbox .k-input { height: 2.70em; }
+    input.k-textbox { height: 2.80em; }
+</style>

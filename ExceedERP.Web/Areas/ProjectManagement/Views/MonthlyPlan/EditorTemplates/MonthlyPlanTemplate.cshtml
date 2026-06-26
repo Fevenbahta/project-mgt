@@ -1,0 +1,138 @@
+@model ExceedERP.Web.Areas.ProjectManagement.Controllers.MonthlyPlanViewModel
+<form id="mpForm" method="post">
+    @Html.HiddenFor(m => m.MonthlyPlanId)
+
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.ProjectInfoId)</div>
+                <div>
+                    @(Html.Kendo().DropDownListFor(m => m.ProjectInfoId)
+                                .OptionLabel("Select project...")
+                                .DataTextField("ProjectName")
+                                .DataValueField("ProjectInfoId")
+                                .DataSource(d => d.Read(r =>
+                                    r.Action("GetAllProjectInfos", "ProjectManagementDataProvider", new { Area = "ProjectManagement" })
+                                     .Data("sendForgery")))
+                                .Filter(FilterType.Contains)
+                                .ValuePrimitive(true)
+                                .Events(e => e.Change("onMpProjectChanged"))
+                                .HtmlAttributes(new { style = "width:100%" }))
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-5">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.WbsElementId)</div>
+                <div>
+                    @* Cascades from ProjectInfoId — populated by onMpProjectChanged *@
+                    @(Html.Kendo().DropDownListFor(m => m.WbsElementId)
+                                .OptionLabel("-- Select WBS --")
+                                .DataTextField("Display")
+                                .DataValueField("WbsElementId")
+                                .DataSource(d => d.Read(r =>
+                                    r.Action("GetWbsByProject", "ProjectManagementDataProvider", new { Area = "ProjectManagement" })
+                                     .Data("getMpWbsFilter")))
+                                .Filter(FilterType.Contains)
+                                .ValuePrimitive(true)
+                                .AutoBind(false)
+                                .HtmlAttributes(new { style = "width:100%" }))
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.PlanYear)</div>
+                <div>@(Html.Kendo().NumericTextBoxFor(m => m.PlanYear).Format("0").Min(2000).Max(2100).HtmlAttributes(new { style = "width:100%" }))</div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.PlanMonth)</div>
+                <div>
+                    @(Html.Kendo().DropDownListFor(m => m.PlanMonth)
+                                .BindTo(new[]
+                                {
+                                        new { Text="January",Value=1 },   new { Text="February",Value=2 },
+                                        new { Text="March",Value=3 },     new { Text="April",Value=4 },
+                                        new { Text="May",Value=5 },       new { Text="June",Value=6 },
+                                        new { Text="July",Value=7 },      new { Text="August",Value=8 },
+                                        new { Text="September",Value=9 }, new { Text="October",Value=10 },
+                                        new { Text="November",Value=11 }, new { Text="December",Value=12 }
+                                })
+                                .DataTextField("Text")
+                                .DataValueField("Value")
+                                .ValuePrimitive(true)
+                                .HtmlAttributes(new { style = "width:100%" }))
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.PlannedPercent)</div>
+                <div>@(Html.Kendo().NumericTextBoxFor(m => m.PlannedPercent).Format("n1").Min(0).Max(100).HtmlAttributes(new { style = "width:100%" }))</div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.ActualPercent)</div>
+                <div>@(Html.Kendo().NumericTextBoxFor(m => m.ActualPercent).Format("n1").Min(0).Max(100).HtmlAttributes(new { style = "width:100%" }))</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.PlannedAmount)</div>
+                <div>@(Html.Kendo().NumericTextBoxFor(m => m.PlannedAmount).Format("c").HtmlAttributes(new { style = "width:100%" }))</div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.ActualAmount)</div>
+                <div>@(Html.Kendo().NumericTextBoxFor(m => m.ActualAmount).Format("c").HtmlAttributes(new { style = "width:100%" }))</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.Status)</div>
+                <div>
+                    @(Html.Kendo().DropDownListFor(m => m.Status)
+                           .BindTo(Enum.GetValues(typeof(ExceedERP.Core.Domain.ProjectManagement.MonthlyPlanStatus)))
+                           .HtmlAttributes(new { style = "width:100%" }))
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="form-group">
+            <div class="k-label">@Html.LabelFor(m => m.ApprovedBy)</div>
+            <div>@(Html.Kendo().TextBoxFor(m => m.ApprovedBy).HtmlAttributes(new { style = "width:100%" }))</div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-sm-1"></div>
+    <div class="col-sm-9">
+        <div class="form-group">
+            <div class="k-label">@Html.LabelFor(m => m.Remarks)</div>
+            <div>@Html.TextAreaFor(m => m.Remarks, new { rows = 2, @class = "k-textbox", style = "width:100%" })</div>
+        </div>
+    </div>
+</div>
+</form>

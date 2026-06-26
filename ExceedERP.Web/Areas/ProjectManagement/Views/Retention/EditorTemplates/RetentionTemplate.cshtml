@@ -1,0 +1,137 @@
+@model ExceedERP.Core.Domain.ProjectManagement.RetentionRecord
+
+<form id="lineForm" method="post">
+    @Html.HiddenFor(m => m.RetentionRecordId)
+
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.ProjectInfoId)</div>
+                <div>
+                    @(Html.Kendo().DropDownListFor(m => m.ProjectInfoId)
+                                .OptionLabel("Select..")
+                                .DataTextField("ProjectName")
+                                .DataValueField("ProjectInfoId")
+                                .DataSource(d => d.Read(r => r.Action("GetAllProjectInfos", "ProjectManagementDataProvider", new { Area = "ProjectManagement" }).Data("sendForgery")))
+                                .Filter(FilterType.Contains)
+                                .ValuePrimitive(true))
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.RetentionType)</div>
+                <div>
+                    @(Html.Kendo().DropDownListFor(m => m.RetentionType)
+                                .BindTo(Enum.GetValues(typeof(ExceedERP.Core.Domain.ProjectManagement.RetentionType))))
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.GrossAmount)</div>
+                <div>
+                    @(Html.Kendo().NumericTextBoxFor(m => m.GrossAmount)
+                                .Format("c")
+                                .Events(e => e.Change("calcRetention")))
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.RetentionPercent)</div>
+                <div>
+                    @(Html.Kendo().NumericTextBoxFor(m => m.RetentionPercent)
+                                .Format("n2")
+                                .Min(0)
+                                .Max(100)
+                                .Events(e => e.Change("calcRetention")))
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.RetainedAmount)</div>
+                <div>
+                    @(Html.Kendo().NumericTextBoxFor(m => m.RetainedAmount)
+                                .Format("c")
+                                .Enable(false))
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.ReleasedAmount)</div>
+                <div>
+                    @(Html.Kendo().NumericTextBoxFor(m => m.ReleasedAmount)
+                                .Format("c")
+                                .Events(e => e.Change("calcRetention")))
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.BalanceHeld)</div>
+                <div>
+                    @(Html.Kendo().NumericTextBoxFor(m => m.BalanceHeld)
+                                .Format("c")
+                                .Enable(false))
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.Status)</div>
+                <div>
+                    @(Html.Kendo().DropDownListFor(m => m.Status)
+                                .BindTo(Enum.GetValues(typeof(ExceedERP.Core.Domain.ProjectManagement.RetentionStatus))))
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.ReleaseRequestDate)</div>
+                <div>
+                    @(Html.Kendo().DatePickerFor(m => m.ReleaseRequestDate))
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.ActualReleaseDate)</div>
+                <div>
+                    @(Html.Kendo().DatePickerFor(m => m.ActualReleaseDate))
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-8">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.Notes)</div>
+                <div>
+                    @Html.TextAreaFor(m => m.Notes, new { rows = 2, @class = "k-textbox", style = "width:100%" })
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

@@ -1,0 +1,98 @@
+@*@if (HttpContext.Current.User.IsInRole("ProjectManagement_User")
+            || HttpContext.Current.User.IsInRole("ProjectManagement_Admin")
+            )
+    {*@
+<li class="nav-item">
+    <a href="#" class="dropdown-toggle">
+        <i class="menu-icon fa fa-tasks"></i>
+        <span class="menu-text">Project Management</span>
+        <b class="arrow fa fa-angle-down"></b>
+    </a>
+    <b class="arrow"></b>
+
+    <ul class="submenu">
+
+        <!-- Dashboard - always at top -->
+        <li id="project-dashboard" class="actionlink">
+            @Html.ActionLink("Dashboard", "Index", "ProjectManagementDashboard", new { area = "ProjectManagement" }, null)
+        </li>
+
+        <!-- Projects - the central hub; all other modules revolve around a ProjectInfoId -->
+        <li id="project-info" class="actionlink">
+            @Html.ActionLink("Projects", "Index", "ProjectInfo", new { area = "ProjectManagement" }, null)
+        </li>
+
+        <!-- Initiation: Project Charter + Project Team - new lifecycle entry point -->
+        <li id="project-019" class="actionlink">
+            @Html.ActionLink("Project Charter & Team", "Index", "ProjectCharter", new { area = "ProjectManagement" }, null)
+        </li>
+
+        <!-- Agreement + Payment Schedule: contract setup - naturally grouped -->
+        <li class="submenu-section">
+            <a href="#" class="dropdown-toggle">
+                <i class="fa fa-file-text-o"></i> Contract &amp; Payments
+                <b class="arrow fa fa-angle-down"></b>
+            </a>
+            <ul class="submenu">
+                <li id="project-003">@Html.ActionLink("Agreement", "Index", "ProjectAgreement", new { area = "ProjectManagement" }, null)</li>
+                <li id="project-005">@Html.ActionLink("Payment Schedule", "Index", "ProjectPaymentSchedule", new { area = "ProjectManagement" }, null)</li>
+                <li id="project-004">@Html.ActionLink("Payment Tracking", "Index", "Payment", new { area = "ProjectManagement" }, null)</li>
+                <li id="project-020">@Html.ActionLink("Payment Certificate", "Index", "PaymentCertificate", new { area = "ProjectManagement" }, null)</li>
+                <li id="project-017">@Html.ActionLink("Retention", "Index", "Retention", new { area = "ProjectManagement" }, null)</li>
+            </ul>
+        </li>
+
+        <!-- WBS: estimation chain WbsElement → WbsEstimate → CostBaseline → BillingMilestone -->
+        <li class="submenu-section">
+            <a href="#" class="dropdown-toggle">
+                <i class="fa fa-sitemap"></i> WBS &amp; Cost
+                <b class="arrow fa fa-angle-down"></b>
+            </a>
+            <ul class="submenu">
+                <li id="project-008">@Html.ActionLink("WBS Elements", "Index", "WbsElement", new { area = "ProjectManagement" }, null)</li>
+                <li id="project-009">@Html.ActionLink("WBS Estimates", "Index", "WbsEstimate", new { area = "ProjectManagement" }, null)</li>
+                <li id="project-010">@Html.ActionLink("Cost Baseline", "Index", "CostBaseline", new { area = "ProjectManagement" }, null)</li>
+                <li id="project-011">@Html.ActionLink("Billing Milestones", "Index", "BillingMilestone", new { area = "ProjectManagement" }, null)</li>
+            </ul>
+        </li>
+
+        <!-- Scheduling: ScheduleActivity → ResourceCalendar → MonthlyPlan (sequential) -->
+        <li class="submenu-section">
+            <a href="#" class="dropdown-toggle">
+                <i class="fa fa-calendar"></i> Schedule &amp; Plans
+                <b class="arrow fa fa-angle-down"></b>
+            </a>
+            <ul class="submenu">
+                <li id="project-012">@Html.ActionLink("Schedule Activities", "Index", "ScheduleActivity", new { area = "ProjectManagement" }, null)</li>
+                <li id="project-013">@Html.ActionLink("Resource Calendar", "Index", "ResourceCalendar", new { area = "ProjectManagement" }, null)</li>
+                <li id="project-014">@Html.ActionLink("Monthly Plans", "Index", "MonthlyPlan", new { area = "ProjectManagement" }, null)</li>
+            </ul>
+        </li>
+
+        <!-- Control: Risk, Issues, Measurement - monitoring & control phase -->
+        <li class="submenu-section">
+            <a href="#" class="dropdown-toggle">
+                <i class="fa fa-shield"></i> Monitoring &amp; Control
+                <b class="arrow fa fa-angle-down"></b>
+            </a>
+            <ul class="submenu">
+                <li id="project-006">@Html.ActionLink("Risk Management", "Index", "RiskManagement", new { area = "ProjectManagement" }, null)</li>
+                <li id="project-015">@Html.ActionLink("Issue Log", "Index", "IssueLog", new { area = "ProjectManagement" }, null)</li>
+                <li id="project-016">@Html.ActionLink("Measurement Book", "Index", "MeasurementBook", new { area = "ProjectManagement" }, null)</li>
+                <li id="project-021">@Html.ActionLink("Resource Requests", "Index", "ResourceRequest", new { area = "ProjectManagement" }, null)</li>
+            </ul>
+        </li>
+
+        <!-- Documents: Document Management module (Req 9) -->
+        <li id="project-022" class="actionlink">
+            @Html.ActionLink("Document Repository", "Index", "ProjectDocument", new { area = "ProjectManagement" }, null)
+        </li>
+
+        <!-- Closure: end-of-lifecycle -->
+        <li id="project-018" class="actionlink">
+            @Html.ActionLink("Project Closure", "Index", "ProjectClosure", new { area = "ProjectManagement" }, null)
+        </li>
+
+    </ul>
+</li>
+@*}*@

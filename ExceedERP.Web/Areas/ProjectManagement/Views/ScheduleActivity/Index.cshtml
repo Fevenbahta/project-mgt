@@ -1,0 +1,393 @@
+@using System.Collections
+@using ExceedERP.Web.Areas.ProjectManagement.Models
+@{ Html.RenderPartial("~/Views/Shared/_PMContextNav.cshtml", new ViewDataDictionary { { "ActiveSection", "schedule" }, { "ActivePage", "ScheduleActivity" } }); }
+<h4><i class="fa fa-calendar"></i> Project Scheduling</h4>
+<div class="row" style="margin-bottom:15px;">
+    <div class="col-sm-4">
+        <label>Project</label>
+        @(Html.Kendo().DropDownList()
+                                    .Name("projectFilter")
+                                    .OptionLabel("Select a project..")
+                                    .DataTextField("ProjectName")
+                                    .DataValueField("ProjectInfoId")
+                                    .DataSource(d => d.Read(r => r.Action("GetAllProjectInfos", "ProjectManagementDataProvider", new { Area = "ProjectManagement" }).Data("sendForgery")))
+                                    .Filter(FilterType.Contains)
+                                    .Events(e => e.Change("onProjectFilterChange"))
+        )
+    </div>
+    <div class="col-sm-5" style="padding-top:24px;">
+        <button id="generateBaselineBtn" class="k-button k-primary" onclick="generateBaseline()">
+            <i class="fa fa-flag"></i> Generate / Revise Baseline
+        </button>
+    </div>
+</div>
+
+@(Html.Kendo().Gantt<GanttTaskViewModel, GanttDependencyViewModel>()
+                .Name("gantt")
+                .Columns(columns =>
+                {
+                    columns.Bound(c => c.Title).Title("Activity").Width(220);
+                    columns.Bound(c => c.Start).Title("Start").Format("{0:MM/dd/yyyy}").Width(110);
+                    columns.Bound(c => c.End).Title("End").Format("{0:MM/dd/yyyy}").Width(110);
+                    columns.Bound(c => c.PercentComplete).Title("% Done").Width(80).Format("{0:p0}");
+                    columns.Bound(c => c.WbsElementId).Title("WBS").Width(140);
+                })
+                .Views(views =>
+                {
+                    views.DayView();
+                    views.WeekView(w => w.Selected(true));
+                    views.MonthView();
+                })
+                .Editable(true)
+                .Height(600)
+                .Events(events => events
+                    .Add("onGanttAdd")
+                    .Edit("onGanttEdit")
+                    .Save("onGanttSave")
+                    .DataBound("onGanttDataBound")
+                )
+                .DataSource(ds => ds
+                    .Model(m =>
+                    {
+                        m.Id(f => f.Id);
+                        m.ParentId(f => f.ParentId);
+                        m.Field(f => f.Start);
+                        m.Field(f => f.End);
+                        m.Field(f => f.Title);
+                        m.Field(f => f.PercentComplete);
+                        m.Field(f => f.Summary);
+                        m.Field(f => f.OrderId);
+                        m.Field(f => f.ProjectInfoId);
+                        m.Field(f => f.WbsElementId);
+                        m.Field(f => f.Expanded).DefaultValue(true);
+                    })
+                    .Read(r => r.Action("ScheduleActivity_Read", "ScheduleActivity").Data("filterByGanttProject"))
+                    .Create(c => c.Action("ScheduleActivity_Create", "ScheduleActivity").Data("createWithGanttProject"))
+                    .Update(u => u.Action("ScheduleActivity_Update", "ScheduleActivity").Data("sendForgery"))
+                    .Destroy(d => d.Action("ScheduleActivity_Destroy", "ScheduleActivity").Data("sendForgery"))
+                )
+                .DependenciesDataSource(ds => ds
+                    .Model(m =>
+                    {
+                        m.Id(f => f.Id);
+                        m.Field(f => f.PredecessorId);
+                        m.Field(f => f.SuccessorId);
+                        m.Field(f => f.Type);
+                    })
+                    .Read(r => r.Action("ScheduleDependency_Read", "ScheduleActivity").Data("filterByGanttProject"))
+                    .Create(c => c.Action("ScheduleDependency_Create", "ScheduleActivity").Data("createWithGanttProject"))
+                    .Destroy(d => d.Action("ScheduleDependency_Destroy", "ScheduleActivity").Data("sendForgery"))
+                )
+)
+
+<script>
+    var selectedProjectId = 0;
+    var wbsLabelMap = {};        // WbsElementId -> "WBS Code – Name" label
+    var wbsDataForProject = [];  // array of { WbsElementId, WbsName } for selected project
+    var currentEditingTask = null; // Store the task being edited
+
+    function sendForgery() { return kendo.antiForgeryTokens(); }
+    function filterByGanttProject() { return { id: selectedProjectId }; }
+    function createWithGanttProject() { return $.extend({ id: selectedProjectId }, kendo.antiForgeryTokens()); }
+
+    // Helper function to get WBS name from ID
+    function getWbsName(wbsId) {
+        if (!wbsId) return "—";
+        var label = wbsLabelMap[wbsId];
+        if (label) {
+            return label;
+        }
+        return "WBS #" + wbsId;
+    }
+
+    // Safe Gantt refresh with null checks
+    function refreshGanttData() {
+        var gantt = $("#gantt").data("kendoGantt");
+        if (gantt) {
+            try {
+                if (gantt.dataSource) {
+                    gantt.dataSource.read();
+                }
+                if (gantt.dependencies && gantt.dependencies.dataSource) {
+                    gantt.dependencies.dataSource.read();
+                }
+            } catch(e) {
+                console.log("Gantt refresh error, will retry:", e);
+                setTimeout(refreshGanttData, 200);
+            }
+        }
+    }
+
+    // Handle project filter change
+    function onProjectFilterChange() {
+        var dd = $("#projectFilter").data("kendoDropDownList");
+        if (dd) {
+            selectedProjectId = dd.value() ? parseInt(dd.value()) : 0;
+
+            if (selectedProjectId) {
+                loadWbsData();
+                refreshGanttData();
+            }
+        }
+    }
+
+    // Load WBS data for the project
+    function loadWbsData() {
+        if (!selectedProjectId) return;
+
+        $.get('@Url.Action("GetWbsElementsByProject", "ProjectManagementDataProvider", new { Area = "ProjectManagement" })',
+            { projectInfoId: selectedProjectId },
+            function (wbsList) {
+                wbsDataForProject = wbsList || [];
+                wbsLabelMap = {};
+                wbsList.forEach(function (w) {
+                    wbsLabelMap[w.WbsElementId] = w.WbsName;
+                });
+
+                // Refresh Gantt to re-render WBS column labels
+                var gantt = $("#gantt").data("kendoGantt");
+                if (gantt) gantt.refresh();
+            }
+        );
+    }
+
+    // Handle Gantt DataBound event to render WBS column
+    function onGanttDataBound(e) {
+        var gantt = e.sender;
+
+        // Find all rows in the treelist
+        var rows = gantt.element.find(".k-gantt-treelist tr.k-master-row");
+
+        rows.each(function() {
+            var row = $(this);
+            var dataItem = gantt.dataSource.getByUid(row.data("uid"));
+
+            if (dataItem) {
+                // Find the WBS column (index 4)
+                var cells = row.find("td");
+                if (cells.length > 4) {
+                    var wbsCell = $(cells[4]);
+                    var wbsId = dataItem.WbsElementId;
+                    var displayText = getWbsName(wbsId);
+
+                    if (wbsId) {
+                        wbsCell.html("<span class='wbs-tag'>" + kendo.htmlEncode(displayText) + "</span>");
+                    } else {
+                        wbsCell.html("<span class='wbs-tag'><em style='color:#aaa'>—</em></span>");
+                    }
+                }
+            }
+        });
+    }
+
+    // Handle Gantt edit event - add WBS dropdown to editor with proper binding
+    // Handle Gantt edit event - add WBS dropdown to editor with proper binding
+    function onGanttEdit(e) {
+        if (!selectedProjectId) {
+            alert("Please select a project first.");
+            e.preventDefault();
+            return;
+        }
+
+        // Ensure WBS data is loaded
+        if (wbsDataForProject.length === 0) {
+            loadWbsData();
+        }
+
+        // Store the task being edited
+        currentEditingTask = e.sender.dataItem(e.container);
+
+        // Add WBS dropdown to the editor
+        setTimeout(function () {
+            var container = e.container;
+
+            // Remove existing WBS dropdown if any to prevent duplicates
+            container.find('.wbs-edit-label, .wbs-edit-field').remove();
+
+            // Create Kendo-styled layout structures for the label and field
+            var wbsLabel = $('<div class="k-edit-label wbs-edit-label"><label for="WbsElementId">WBS Element</label></div>');
+            var wbsField = $('<div class="k-edit-field wbs-edit-field">' +
+                '<select name="WbsElementId" id="WbsElementId" style="width:100%; max-width:300px;" required>' +
+                '<option value="">-- Select WBS Element --</option>' +
+                '</select>' +
+                '<span style="margin-left:10px;color:#666;font-size:11px;display:inline-block;vertical-align:middle;">(Required)</span>' +
+                '</div>');
+
+            // Find a reliable anchor point (the input field for Title/Activity name)
+            var targetField = container.find('input[name="title"]').closest('.k-edit-field');
+            if (!targetField.length) {
+                targetField = container.find('input[name="Title"]').closest('.k-edit-field');
+            }
+
+            if (targetField.length) {
+                // Insert right after the Title/Activity row block
+                targetField.after(wbsField);
+                targetField.next('.wbs-edit-field').before(wbsLabel);
+            } else {
+                // Absolute fallback: Prepend to the very top of the form container if title input isn't tracked
+                container.find('form').prepend(wbsField).prepend(wbsLabel);
+            }
+
+            // Populate the HTML dropdown list element
+            var wbsSelect = container.find('#WbsElementId');
+            if (wbsDataForProject && wbsDataForProject.length > 0) {
+                for (var i = 0; i < wbsDataForProject.length; i++) {
+                    var wbs = wbsDataForProject[i];
+                    wbsSelect.append('<option value="' + wbs.WbsElementId + '">' +
+                        kendo.htmlEncode(wbs.WbsName) + '</option>');
+                }
+            }
+
+            // Bind existing model value to the dropdown element
+            if (currentEditingTask) {
+                if (currentEditingTask.WbsElementId) {
+                    wbsSelect.val(currentEditingTask.WbsElementId);
+                } else if (currentEditingTask.ParentId) {
+                    var parent = e.sender.dataSource.get(currentEditingTask.ParentId);
+                    if (parent && parent.WbsElementId) {
+                        wbsSelect.val(parent.WbsElementId);
+                        wbsSelect.css('background-color', '#f0f8ff');
+                    }
+                }
+            }
+
+            // Monitor dropdown updates to keep the underlying data record model in sync
+            wbsSelect.on('change', function () {
+                var selectedValue = $(this).val();
+                if (currentEditingTask) {
+                    currentEditingTask.WbsElementId = selectedValue ? parseInt(selectedValue) : null;
+                    currentEditingTask.dirty = true; // Mark model field dirty for updating updates
+                }
+            });
+        }, 150);
+    }
+    // Validate and save WBS before saving
+    // Validate and save WBS before saving
+    function onGanttSave(e) {
+        var values = e.values;
+        var currentTask = e.sender.dataItem(e.container); // e.container is undefined here, but fallback handles it
+
+        // Fix: Query the DOM directly for the active Gantt edit form
+        var editForm = $(".k-gantt-edit-form");
+        var wbsSelect = editForm.find('#WbsElementId');
+        var wbsValue = null;
+
+        if (wbsSelect.length) {
+            var selectedVal = wbsSelect.val();
+            if (selectedVal && selectedVal !== "") {
+                wbsValue = parseInt(selectedVal);
+            }
+        }
+
+        // Fallback checks
+        if (wbsValue === null) {
+            if (values && values.WbsElementId) {
+                wbsValue = values.WbsElementId;
+            } else if (currentEditingTask && currentEditingTask.WbsElementId) {
+                wbsValue = currentEditingTask.WbsElementId;
+            }
+        }
+
+        // Check if this is a summary task
+        var isSummary = (values && values.Summary !== undefined)
+            ? values.Summary
+            : (currentEditingTask ? currentEditingTask.Summary : false);
+
+        // Validate WBS requirement for normal activities
+        if (!isSummary && (!wbsValue || wbsValue === 0)) {
+            e.preventDefault();
+            alert("Please select a WBS Element before saving the activity.");
+            return;
+        }
+
+        // Assign the clean value to the save payload
+        if (wbsValue) {
+            values.WbsElementId = wbsValue;
+            if (currentEditingTask) {
+                currentEditingTask.WbsElementId = wbsValue;
+            }
+        }
+    }
+    // FIX applied here: Force edit window on add item
+    function onGanttAdd(e) {
+        if (!selectedProjectId) {
+            e.preventDefault();
+            alert("Please select a project before adding an activity.");
+            return;
+        }
+
+        // Intercept insertion and force open the Edit Dialog Window immediately
+        var gantt = e.sender;
+        setTimeout(function () {
+            if (e.task) {
+                gantt.editTask(e.task);
+            }
+        }, 50);
+    }
+
+    // Generate baseline
+    function generateBaseline() {
+        if (!selectedProjectId) {
+            alert("Please select a project first.");
+            return;
+        }
+
+        var reason = prompt("Enter revision reason (leave blank for initial baseline):", "");
+        if (reason === null) return;
+
+        $.ajax({
+            url: '@Url.Action("GenerateBaseline", "ScheduleActivity")',
+            type: "POST",
+            data: $.extend({ projectInfoId: selectedProjectId, revisionReason: reason }, sendForgery()),
+            success: function (result) {
+                alert(result.message || "Baseline generated successfully.");
+                refreshGanttData();
+            },
+            error: function () {
+                alert("Error generating baseline.");
+            }
+        });
+    }
+
+    // Initialize on document ready
+    $(document).ready(function() {
+        if (selectedProjectId) {
+            loadWbsData();
+        }
+    });
+</script>
+
+
+
+<style>
+    .wbs-tag {
+        font-size: 11px;
+        color: #0056b3;
+        background: #e8f0fe;
+        padding: 2px 8px;
+        border-radius: 3px;
+        display: inline-block;
+        white-space: nowrap;
+    }
+
+    .k-gantt-edit-form .k-edit-field select {
+        padding: 4px 8px;
+        border-radius: 4px;
+        border: 1px solid #d4d4d4;
+        background: white;
+    }
+
+        .k-gantt-edit-form .k-edit-field select:focus {
+            border-color: #428bca;
+            outline: none;
+            box-shadow: 0 0 5px rgba(66, 139, 202, 0.3);
+        }
+
+        .k-gantt-edit-form .k-edit-field select:required {
+            border-color: #ff6b6b;
+        }
+
+            .k-gantt-edit-form .k-edit-field select:required:valid {
+                border-color: #51cf66;
+            }
+</style>

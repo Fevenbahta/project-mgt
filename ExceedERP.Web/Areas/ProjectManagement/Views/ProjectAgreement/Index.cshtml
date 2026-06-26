@@ -1,0 +1,94 @@
+@using System
+@{ Html.RenderPartial("~/Views/Shared/_PMContextNav.cshtml", new ViewDataDictionary { { "ActiveSection", "contract" }, { "ActivePage", "Agreement" } }); }
+
+<h4><i class="fa fa-handshake-o"></i> Project Agreement</h4>
+@(Html.Kendo().Grid<ExceedERP.Core.Domain.ProjectManagement.ProjectAgreement>()
+                  .Name("grid")
+                  .Columns(columns =>
+                  {
+                      columns.ForeignKey(c => c.ProjectInfoId, (IEnumerable)ViewData["ProjectInfo"], "ProjectInfoId", "ProjectName").Width(160).Title("Project Name");
+                      columns.Bound(c => c.Currency);
+                      columns.Bound(c => c.AgreedPrice);
+                      columns.Bound(c => c.PaymentRound);
+                      columns.Bound(c => c.TaxType);
+                      columns.Command(command => { command.Edit(); command.Destroy(); }).Width(180);
+                  })
+                  .ToolBar(toolbar => { toolbar.Create(); })
+                  .Editable(editable => editable.Mode(GridEditMode.PopUp).TemplateName("ProjectAgreementTemplate").Window(c => c.Title("Project Agreement")))
+                  .Pageable()
+                  .Sortable(sortable => { sortable.SortMode(GridSortMode.SingleColumn); })
+                  .Filterable()
+                  .Scrollable()
+                  .DataSource(dataSource => dataSource
+                      .Ajax()
+                      .Events(ev => ev.Error("error_handler(\"grid\")").RequestStart("onRequestStart(\"grid\")").RequestEnd("onRequestEnd(\"grid\")"))
+                      .Model(model => model.Id(p => p.ProjectAgreementId))
+                      .Read(read => read.Action("ProjectAgreements_Read", "ProjectAgreement").Data("sendForgery"))
+                      .Create(create => create.Action("ProjectAgreements_Create", "ProjectAgreement").Data("sendForgery"))
+                      .Update(update => update.Action("ProjectAgreements_Update", "ProjectAgreement").Data("sendForgery"))
+                      .Destroy(destroy => destroy.Action("ProjectAgreements_Destroy", "ProjectAgreement").Data("sendForgery"))
+                  )
+                  .ClientDetailTemplateId("Payment_Detail")
+)
+<script id="Payment_Detail" type="text/kendo-template">
+    @(Html.Kendo().TabStrip().
+                                Name("tab_#=ProjectAgreementId#")
+                                .Items(itema =>
+                                {
+                                    itema.Add().Text("Payment schedule")
+                                    .Content(
+                                @<text>
+                                    @ProjectPaymentSchedule()
+                                </text>);
+                                        }).ToClientTemplate()
+    )
+</script>
+
+@helper ProjectPaymentSchedule()
+{
+    @(Html.Kendo().Grid<ExceedERP.Core.Domain.ProjectManagement.ProjectPaymentSchedule>()
+              .Name("ProjectPaymentSchedule_#=ProjectAgreementId#")
+              .Columns(columns =>
+              {
+                  columns.Bound(c => c.PaymentRoundName);
+                  columns.Bound(c => c.Percentage);
+                  columns.Bound(c => c.Amount);
+                  columns.Bound(c => c.DueDate);
+                  columns.Bound(c => c.Description);
+                  columns.Command(command => { command.Destroy(); }).Width(180);
+              })
+              .ToolBar(toolbar => { toolbar.Create().Text("Add Payment Round"); toolbar.Save(); })
+              .Editable(editable => editable.Mode(GridEditMode.InCell))
+              .Pageable()
+              .Navigatable()
+              .Selectable(selectable => { selectable.Mode(GridSelectionMode.Single); selectable.Type(GridSelectionType.Row); })
+              .Sortable(sortable => { sortable.SortMode(GridSortMode.SingleColumn); })
+              .Filterable()
+              .Scrollable()
+              .DataSource(dataSource => dataSource
+                  .Ajax()
+                  .Events(ev => ev.Error("error_handler(\"ProjectPaymentSchedule_#=ProjectAgreementId#\")").RequestStart("onRequestStart(\"ProjectPaymentSchedule_#=ProjectAgreementId#\")").RequestEnd("onRequestEnd(\"ProjectPaymentSchedule_#=ProjectAgreementId#\")"))
+                  .Batch(true)
+                  .ServerOperation(false)
+                  .Model(model =>
+                  {
+                      model.Id(p => p.ProjectPaymentScheduleId);
+                      model.Field(p => p.ProjectAgreementId).DefaultValue(0).Editable(false);
+                      model.Field(p => p.PaymentRoundName).DefaultValue("New Payment Round");
+                      model.Field(p => p.Percentage).DefaultValue(0m);
+                      model.Field(p => p.Amount).DefaultValue(0m).Editable(false);
+                      model.Field(p => p.DueDate).DefaultValue(DateTime.Today);
+                      model.Field(p => p.Description).DefaultValue("");
+                  })
+                  .Read(read => read.Action("ProjectPaymentSchedules_Read", "ProjectPaymentSchedule", new { projectAgreementId = "#=ProjectAgreementId#" }).Data("sendForgery"))
+                  .Create(create => create.Action("ProjectPaymentSchedules_Create", "ProjectPaymentSchedule", new { projectAgreementId = "#=ProjectAgreementId#" }).Data("sendForgery"))
+                  .Update(update => update.Action("ProjectPaymentSchedules_Update", "ProjectPaymentSchedule", new { projectAgreementId = "#=ProjectAgreementId#" }).Data("sendForgery"))
+                  .Destroy(destroy => destroy.Action("ProjectPaymentSchedules_Destroy", "ProjectPaymentSchedule").Data("sendForgery"))
+              ).ToClientTemplate()
+    )
+}
+<script>
+    function error_handler(gridName) { return function (e) { console.log("Error in " + gridName + ":", e); }; }
+    function onRequestStart(gridName) { return function (e) {}; }
+    function onRequestEnd(gridName) { return function (e) {}; }
+</script>

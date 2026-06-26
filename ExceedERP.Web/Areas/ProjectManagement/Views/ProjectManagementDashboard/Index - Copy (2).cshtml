@@ -1,0 +1,257 @@
+﻿@model ExceedERP.Core.Domain.ProjectManagement.ProjectInfo
+
+<div class="demo-section k-content">
+
+    <div class="row">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                Dashboard
+            </div>
+            <div class="col-md-2">
+                <div class="card" style="width: 100px;">
+                    <div class="card-header" style="font-size:20px; font-weight:bold">Projects</div>
+                    <div class="card-body">
+
+                        <p id="projectCount" class="card-text" style="font-size:35px; font-weight:bold">
+                        </p>
+
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="panel-body" id="chartContainer" style="height: 250px;">
+
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="panel-body" id="projectColumnChartContainer" style="height: 300px;">
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-6" style="margin-top: 35px;">
+
+
+            <strong>Projects:</strong>
+            @(Html.Kendo().DropDownList()
+                                        .Name("Project")
+                                        .DataTextField("ProjectName")
+                                        .DataValueField("ProjectInformationId")
+                                        .OptionLabel(" --Select--")
+                                        .Events(ev=>ev.Change("selectProject"))
+                                        .DataSource(d => d.Read(r => r.Action("GetProjects", "ProjectInformation").Data("sendForgery"))))
+
+        </div>
+    </div>
+    <div class="row">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                Tasks Dashborard
+            </div>
+            <div class="col-md-2">
+                <div class="card" style="width: 100px;">
+                    <div class="card-body">
+                        <div class="card-header" style="font-size:20px; font-weight:bold">Tasks</div>
+
+                        <p id="taskCount" class="card-text" style="font-size:35px; font-weight:bold">
+                        </p>
+
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="panel-body" id="taskChartContainer" style="height: 250px;">
+
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="panel-body" id="taskColumnChartContainer" style="height: 300px;">
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+    <script src="~/Scripts/jquery.canvasjs.min.js"></script>
+    <script type="text/javascript">
+        var b = null;
+
+        window.onload = function () {
+            getData();
+            selectProject(0);
+            $.ajax({
+                type: 'GET',
+                url: '@Url.Action("GetCount", "Dashboard")',
+                 async: false,
+                success: function (result) {
+                    data = result;
+
+                    console.log(data);
+                    document.getElementById('taskCount').innerHTML = data["Task"];
+                    document.getElementById('projectCount').innerHTML = data["Project"];
+                    drawTaskReport();
+                    drawTaskBarReport();
+                    selectProject(0);
+            }
+            });
+           
+        }
+
+        function selectProject(b) {
+            var projectId = $("#Project").data("kendoDropDownList").value();
+            console.log(projectId);
+            if (b == 0) {
+                $("#Project").data("kendoDropDownList").value(1);
+                projectId = 1;
+            }
+            $.ajax({
+                type: 'GET',
+                url: '@Url.Action("GetProjecttaskDetails", "Dashboard")',
+                data: {
+                    projectId: projectId,
+
+                },
+                 async: false,
+                success: function (result) {
+                    data = result["TaskProgress"];
+                    taskData = result["TaskPercent"];
+                    
+
+
+                    drawTaskReport();
+                    drawTaskBarReport();
+            }
+            });
+        }
+        function getData() {
+     $.ajax({
+                type: 'GET',
+                url: '@Url.Action("GetProjectProgress", "Dashboard")',
+                 async: false,
+                success: function (result) {
+                    data = result["ProjectProgress"];
+                    projectData = result["ProjectPercent"];
+                  
+                    drawProjectReport();
+                    drawProjectColumnChart();
+
+            }
+            });
+        }
+        function drawProjectReport() {
+            {
+
+                var options = {
+                    exportEnabled: true,
+                    animationEnabled: true,
+                    title: {
+                        text: "Project Progress"
+                    },
+                    legend: {
+                        horizontalAlign: "right",
+                        verticalAlign: "center"
+                    },
+                    data: [{
+                        type: "pie",
+                        showInLegend: true,
+                        toolTipContent: "<b>{name}</b>: ${y} (#percent%)",
+                        indexLabel: "{name}",
+                        legendText: "{name} (#percent%)",
+                        indexLabelPlacement: "inside",
+                        dataPoints: [
+                            { y: data['notStarted'], name: "Not Started" },
+                            { y: data['onProgress'], name: "On Progress" },
+                            { y: data['completed'], name: "Completed" },
+                            { y: data['pending'], name: "Pending" }
+                        ]
+                    }]
+                };
+                $("#chartContainer").CanvasJSChart(options);
+            }
+        }
+        function drawTaskReport() {
+            {
+
+                var options = {
+                    exportEnabled: true,
+                    animationEnabled: true,
+                    title: {
+                        text: "Task Progress"
+                    },
+                    legend: {
+                        horizontalAlign: "right",
+                        verticalAlign: "center"
+                    },
+                    data: [{
+                        type: "pie",
+                        showInLegend: true,
+                        toolTipContent: "<b>{name}</b>: ${y} (#percent%)",
+                        indexLabel: "{name}",
+                        legendText: "{name} (#percent%)",
+                        indexLabelPlacement: "inside",
+                        dataPoints: [
+                            { y: data['notStarted'], name: "Not Started" },
+                            { y: data['onProgress'], name: "On Progress" },
+                            { y: data['completed'], name: "Completed" },
+                            { y: data['pending'], name: "Pending" }
+                        ]
+                    }]
+                };
+                $("#taskChartContainer").CanvasJSChart(options);
+            }
+        }
+        function drawTaskBarReport() {
+            var options = {
+                title: {
+                    text: "Task In %"
+                },
+                axisY: {
+                    maximum: 100,
+                },
+                data: [
+                    {
+                        // Change type to "doughnut", "line", "splineArea", etc.
+                        type: "column",
+                        dataPoints: taskData
+                    }
+                ]
+            };
+
+            $("#taskColumnChartContainer").CanvasJSChart(options);
+        }
+        
+
+        function drawProjectColumnChart() {
+            var options = {
+                title: {
+                    text: "Projects In %"
+                },
+                axisY: {
+                    maximum: 100,
+                },
+                data: [
+                    {
+                        // Change type to "doughnut", "line", "splineArea", etc.
+                        type: "column",
+                        dataPoints: projectData
+                    }
+                ]
+            };
+
+            $("#projectColumnChartContainer").CanvasJSChart(options);
+        }
+    </script>
+<style>
+    .canvasjs-chart-credit {
+        display: none !important;
+    }
+    .canvasjs-watermark {
+        display: none !important;
+    }
+</style>

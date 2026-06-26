@@ -1,0 +1,78 @@
+@model ExceedERP.Core.Domain.ProjectManagement.ProjectPaymentDetail
+
+<div class="row">
+    <div class="col-sm-3">
+        <div class="form-group">
+            <div class="k-label">
+                @Html.LabelFor(m => m.ProjectPaymentScheduleId)
+            </div>
+            <div>
+                @(Html.Kendo().DropDownListFor(m => m.ProjectPaymentScheduleId)
+                    .OptionLabel("Select..")
+                    .DataTextField("PaymentRoundName")
+                    .DataValueField("ProjectPaymentScheduleId")
+                    .Events(e => e.Change("onChangeProjectPayment"))
+                    .DataSource(dataSourceId =>
+                    {
+                        dataSourceId.Read(read => read.Action("GetProjectSchedulse", "ProjectManagementDataProvider", new { Area = "ProjectManagement" }).Data("sendForgery"))
+                        .ServerFiltering(false);
+                    })
+                    .Filter(FilterType.Contains)
+                    .ValuePrimitive(true)
+                )
+            </div>
+        </div>
+    </div>
+
+    @* Amount is auto-filled from the chosen Payment Schedule by onChangeProjectPayment()
+       (already defined in Payment/Index.cshtml) but is left editable so you can adjust it.
+       The original bug was that this entire template was commented out, so the grid fell
+       back to a plain default editor that never wired up the dropdown's Change event,
+       leaving Amount stuck at 0 with no way to populate or edit it. *@
+    <div class="col-sm-3">
+        <div class="form-group">
+            <div class="k-label">
+                @Html.LabelFor(m => m.Amount)
+            </div>
+            <div>
+                @(Html.Kendo().NumericTextBoxFor(m => m.Amount).Format("c"))
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-3">
+        <div class="form-group">
+            <div class="k-label">
+                @Html.LabelFor(m => m.PaymentMethod)
+            </div>
+            <div>
+                @(Html.Kendo().TextBoxFor(m => m.PaymentMethod))
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-3">
+        <div class="form-group">
+            <div class="k-label">
+                @Html.LabelFor(m => m.RecieptRefNo)
+            </div>
+            <div>
+                @* RecieptRefNo is an int on the model - use NumericTextBox, not TextBox,
+                   or model binding silently fails and the value never saves. *@
+                @(Html.Kendo().NumericTextBoxFor(m => m.RecieptRefNo).Format("0"))
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-sm-3">
+        <div class="form-group">
+            <div class="k-label">
+                @Html.LabelFor(m => m.RecieptDate)
+            </div>
+            <div>
+                @* RecieptDate is a DateTime - use DatePicker, not a plain TextBox. *@
+                @(Html.Kendo().DatePickerFor(m => m.RecieptDate))
+            </div>
+        </div>
+    </div>
+</div>

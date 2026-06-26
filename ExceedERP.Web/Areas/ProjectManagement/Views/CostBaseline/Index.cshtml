@@ -1,0 +1,205 @@
+@model ExceedERP.Core.Domain.ProjectManagement.CostBaseline
+@using ExceedERP.Helpers.Common
+
+@{ Html.RenderPartial("~/Views/Shared/_PMContextNav.cshtml", new ViewDataDictionary { { "ActiveSection", "wbs" }, { "ActivePage", "CostBaseline" } }); }
+
+<h4><i class="fa fa-balance-scale"></i> Cost Baseline &amp; Revisions</h4>
+<div class="row" style="margin-bottom:15px;">
+    <div class="col-sm-3">
+        <div class="k-label">Project</div>
+        @(Html.Kendo().DropDownList()
+                            .Name("BaselineProjectSelector")
+                            .OptionLabel(" --Select Project--")
+                            .DataTextField("ProjectName")
+                            .DataValueField("ProjectInfoId")
+                            .DataSource(d => d.Read(r => r.Action("GetAllProjectInfos", "ProjectManagementDataProvider", new { Area = "ProjectManagement" }).Data("sendForgery")))
+                            .Filter(FilterType.Contains)
+                            .Events(e => e.Change("onBaselineProjectChange"))
+        )
+    </div>
+    <div class="col-sm-4">
+        <div class="k-label">Revision Reason (leave blank for the first/initial baseline)</div>
+        @(Html.Kendo().TextBox().Name("BaselineRevisionReason").HtmlAttributes(new { style = "width:100%" }))
+    </div>
+    <div class="col-sm-2" style="padding-top:24px;">
+        @(Html.Kendo().Button().Name("GenerateBaselineButton").Content("Generate Baseline").Events(e => e.Click("onGenerateBaseline")))
+    </div>
+</div>
+
+{{* ── Agreement vs Estimate summary banner ── *}}
+<div id="baselineAgreementBanner" style="display:none; margin-bottom:14px; padding:10px 16px; border-radius:4px; font-size:13px; background:#d1ecf1; border:1px solid #bee5eb; color:#0c5460;">
+    <i class="fa fa-handshake-o"></i>
+    &nbsp;<b>Agreement Agreed Price:</b> <span id="blAgreedPrice">–</span>
+    &nbsp;&nbsp;|&nbsp;&nbsp;
+    <b>Current WBS Estimates Total:</b> <span id="blEstTotal">–</span>
+    &nbsp;&nbsp;|&nbsp;&nbsp;
+    <b>Variance:</b> <span id="blVariance" style="font-weight:700;">–</span>
+    &nbsp;&nbsp;
+    <span id="blMatchIcon"></span>
+</div>
+
+@(Html.Kendo().Grid<ExceedERP.Core.Domain.ProjectManagement.CostBaseline>()
+                .Name("grid")
+                .Columns(columns =>
+                {
+                    columns.ForeignKey(e => e.ProjectInfoId, (IEnumerable)ViewData["Projects"], "ProjectInfoId", "ProjectName").Width(150);
+                    columns.Bound(c => c.BaselineNo).Width(90);
+                    columns.Bound(c => c.BaselineDate).Width(110).Format("{0:yyyy-MM-dd}");
+                    columns.Bound(c => c.TotalBaselineAmount).Width(160).Format("{0:N2}").Title("Baseline Total (from Estimates)");
+                    columns.Bound(c => c.Status).Width(100);
+                    columns.Bound(c => c.RevisionReason).Width(180);
+                    columns.Command(command => { command.Edit(); command.Destroy(); }).Width(160);
+                })
+                .Events(ev => ev.DetailExpand("onBaselineDetailExpand").DataBound("dataBound"))
+                .Scrollable(s => s.Height(600))
+                .Sortable()
+                .Filterable()
+                .Editable(editable => editable.Mode(GridEditMode.PopUp)
+                    .Window(w => w.Width(600).Title("Cost Baseline"))
+                    .TemplateName("CostBaselineTemplate"))
+                .Pageable(pageable => pageable
+                    .Refresh(true)
+                    .PageSizes(true)
+                    .ButtonCount(5))
+                .DataSource(dataSource => dataSource
+                    .Ajax()
+                    .Events(ev => ev
+                        .Error("error_handler(\"grid\")")
+                        .RequestStart("onRequestStart(\"grid\")")
+                        .RequestEnd("onRequestEnd(\"grid\")")
+                    )
+                    .ServerOperation(false)
+                    .Model(model =>
+                    {
+                        model.Id(p => p.CostBaselineId);
+                        model.Field(p => p.ProjectInfoId).Editable(false);
+                        model.Field(p => p.BaselineNo).Editable(false);
+                        model.Field(p => p.BaselineDate).Editable(false);
+                        model.Field(p => p.TotalBaselineAmount).Editable(false);
+                    })
+                    .Read(read => read.Action("CostBaseline_Read", "CostBaseline").Data("filterByProject"))
+                    .Update(update => update.Action("CostBaseline_Update", "CostBaseline").Data("sendForgery"))
+                    .Destroy(destroy => destroy.Action("CostBaseline_Destroy", "CostBaseline").Data("sendForgery"))
+                    .Sort(sort => sort.Add(m => m.BaselineNo).Descending())
+                    .PageSize(10)
+                )
+                .ClientDetailTemplateId("baselineDetailTemplate"))
+
+<script id="baselineDetailTemplate" type="text/kendo-tmpl">
+    @(Html.Kendo().Grid<ExceedERP.Core.Domain.ProjectManagement.CostBaselineDetail>()
+                                .Name("baselineDetail_#=CostBaselineId#")
+                                .Columns(columns =>
+                                {
+                                    columns.Bound(c => c.WbsElement.WbsCode).Title("WBS Code").Width(100);
+                                    columns.Bound(c => c.WbsElement.WbsName).Title("WBS Name").Width(200);
+                                    columns.Bound(c => c.BaselineQuantity).Title("Quantity").Format("{0:N2}").Width(100);
+                                    columns.Bound(c => c.BaselineRate).Title("Rate").Format("{0:N2}").Width(100);
+                                    columns.Bound(c => c.BaselineAmount).Title("Amount").Format("{0:N2}").Width(120);
+                                })
+                                .Scrollable(s => s.Height(250))
+                                .Sortable()
+                                .DataSource(dataSource => dataSource
+                                    .Ajax()
+                                    .ServerOperation(false)
+                                    .Read(read => read.Action("CostBaselineDetail_Read", "CostBaseline", new { id = "#=CostBaselineId#" }).Data("sendForgery"))
+                                    .PageSize(20)
+                                )
+                                .ToClientTemplate()
+    )
+</script>
+
+<script>
+    var selectedBaselineProjectId = 0;
+
+    function onBaselineProjectChange() {
+        var dd = $("#BaselineProjectSelector").data("kendoDropDownList");
+        if (dd) {
+            selectedBaselineProjectId = dd.value() ? parseInt(dd.value()) : 0;
+            var grid = $("#grid").data("kendoGrid");
+            if (grid) grid.dataSource.read();
+            refreshBaselineAgreementBanner();
+        }
+    }
+
+    function refreshBaselineAgreementBanner() {
+        if (!selectedBaselineProjectId) {
+            $("#baselineAgreementBanner").hide();
+            return;
+        }
+
+        // Fetch agreed price and estimate total in parallel
+        var agrDone = false, estDone = false;
+        var agreedPrice = 0, agrCurrency = "", estTotal = 0;
+
+        function tryRender() {
+            if (!agrDone || !estDone) return;
+            var variance = agreedPrice - estTotal;
+            var matches = Math.abs(variance) < 0.01;
+            var color = matches ? "#d4edda" : (variance < 0 ? "#f8d7da" : "#fff3cd");
+            var border = matches ? "#c3e6cb" : (variance < 0 ? "#f5c6cb" : "#ffc107");
+
+            $("#baselineAgreementBanner")
+                .css({ background: color, border: "1px solid " + border })
+                .show();
+            $("#blAgreedPrice").text(kendo.format("{0:N2}", agreedPrice) + " " + agrCurrency);
+            $("#blEstTotal").text(kendo.format("{0:N2}", estTotal));
+            $("#blVariance").text(kendo.format("{0:N2}", variance) + " " + agrCurrency)
+                .css("color", variance < 0 ? "#721c24" : "#155724");
+            $("#blMatchIcon").html(matches
+                ? '<i class="fa fa-check-circle" style="color:#28a745;" title="Estimates match agreed price"></i> <b style="color:#155724;">Estimates match agreed price</b>'
+                : (variance < 0
+                    ? '<i class="fa fa-exclamation-triangle" style="color:#721c24;"></i> <b style="color:#721c24;">Estimates EXCEED agreed price</b>'
+                    : '<i class="fa fa-exclamation-circle" style="color:#856404;"></i> <span style="color:#856404;">Estimates below agreed price</span>'));
+        }
+
+        $.get('@Url.Action("GetAgreedPriceByProject", "ProjectManagementDataProvider", new { Area = "ProjectManagement" })',
+            { projectInfoId: selectedBaselineProjectId },
+            function (data) {
+                agreedPrice = data.found ? data.agreedPrice : 0;
+                agrCurrency = data.found ? data.currency : "";
+                agrDone = true;
+                tryRender();
+            }
+        );
+
+        $.get('@Url.Action("GetEstimateTotalByProject", "ProjectManagementDataProvider", new { Area = "ProjectManagement" })',
+            { projectInfoId: selectedBaselineProjectId },
+            function (data) {
+                estTotal = data.total || 0;
+                estDone = true;
+                tryRender();
+            }
+        );
+    }
+
+    function filterByProject() { return { id: selectedBaselineProjectId }; }
+
+    function onGenerateBaseline() {
+        if (!selectedBaselineProjectId) { alert("Please select a project first."); return; }
+        var reason = $("#BaselineRevisionReason").val();
+        $.ajax({
+            url: '@Url.Action("GenerateBaseline", "CostBaseline")', type: "POST",
+            data: { projectInfoId: selectedBaselineProjectId, revisionReason: reason, __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() },
+            success: function (result) {
+                alert(result.message);
+                if (result.success) {
+                    var grid = $("#grid").data("kendoGrid");
+                    if (grid) grid.dataSource.read();
+                    refreshBaselineAgreementBanner();
+                }
+            },
+            error: function () { alert("An error occurred while generating the baseline."); }
+        });
+    }
+
+    function sendForgery() { return kendo.antiForgeryTokens(); }
+    function onBaselineDetailExpand(e) {}
+    function dataBound() {}
+    function error_handler(gridName) { return function (e) { console.log("Error in " + gridName + ":", e); }; }
+    function onRequestStart(gridName) { return function (e) {}; }
+    function onRequestEnd(gridName) { return function (e) {}; }
+</script>
+<style type="text/css">
+    div.k-edit-form-container { width: auto; }
+    .k-textbox, .k-numerictextbox, .k-dropdown, .k-dropdowntree, .k-datepicker, .k-upload { width: 90%; }
+</style>

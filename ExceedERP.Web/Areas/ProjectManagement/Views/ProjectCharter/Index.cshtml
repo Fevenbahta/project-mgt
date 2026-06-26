@@ -1,0 +1,246 @@
+﻿@using ExceedERP.Core.Localization
+@using ExceedERP.Core.Domain.ProjectManagement
+
+@{
+    Html.RenderPartial("~/Views/Shared/_PMContextNav.cshtml", new ViewDataDictionary { { "ActiveSection", "initiation" }, { "ActivePage", "ProjectCharter" } });
+}
+
+<div class="row">
+    <div class="col-md-4">
+        @(Html.Kendo().DropDownList()
+                            .Name("projectFilter")
+                            .OptionLabel("-- All Projects --")
+                            .DataTextField("ProjectName")
+                            .DataValueField("ProjectInfoId")
+                            .BindTo((System.Collections.IEnumerable)ViewData["Projects"])
+                            .HtmlAttributes(new { style = "width:100%" })
+        )
+    </div>
+</div>
+<br />
+
+@(Html.Kendo().TabStrip()
+            .Name("charterTabStrip")
+            .SelectedIndex(0)
+            .Items(items =>
+            {
+    // Project Charter Tab
+    items.Add().Text("Project Charter").Content(@<text>
+        @(Html.Kendo().Grid<ProjectCharter>()
+                            .Name("projectCharterGrid")
+                            .Columns(columns =>
+                            {
+                                        columns.Bound(c => c.ProjectInfoId).Hidden();
+                                        columns.Bound(c => c.ProjectCharterId).Hidden();
+
+                                        columns.Bound(c => c.CharterTitle).Title("Charter Title").Width(200);
+                                        columns.Bound(c => c.Sponsor).Title("Project Sponsor").Width(150);
+                                        columns.Bound(c => c.ProjectManagerName).Title("Project Manager").Width(150);
+
+                                        columns.Bound(c => c.Status).Width(120).ClientTemplate("#=getStatusText(data.Status)#");
+                                        columns.Bound(c => c.KickOffDate).Title("Kick Off Date").Format("{0:yyyy-MM-dd}").Width(120);
+
+                                        columns.Command(command =>
+                                        {
+                                            command.Edit();
+                                            command.Destroy();
+                                            command.Custom("Approve").Click("approveCharter");
+                                        }).Width(200);
+                                    })
+                            .ToolBar(toolbar =>
+                            {
+                                        toolbar.Create().Text("New Charter");
+                                        toolbar.Excel().Text("Export");
+                                    })
+                            .Editable(editable => editable
+                                .Mode(GridEditMode.PopUp)
+                                .Window(w => w.Title("Project Charter Form").Width(700))
+                                .TemplateName("ProjectCharterEditor")
+                            )
+                            .Sortable()
+                            .Filterable()
+                            .Scrollable(s => s.Height(600))
+                            .Pageable(pageable => pageable
+                                .Refresh(true)
+                                .PageSizes(true)
+                                .ButtonCount(5))
+                            .DataSource(dataSource => dataSource
+                                .Ajax()
+                                .Model(model =>
+                                {
+                                            model.Id(p => p.ProjectCharterId);
+                                            model.Field(p => p.ProjectInfoId).Editable(false);
+                                            model.Field(p => p.ProjectCharterId).Editable(false);
+                                            model.Field(p => p.Status).Editable(false);
+                                            model.Field(p => p.ApprovedBy).Editable(false);
+                                            model.Field(p => p.ApprovedDate).Editable(false);
+                                            model.Field(p => p.DateCreated).Editable(false);
+                                            model.Field(p => p.CreatedBy).Editable(false);
+                                            model.Field(p => p.LastModified).Editable(false);
+                                            model.Field(p => p.ModifiedBy).Editable(false);
+                                        })
+                                .Read(read => read.Action("ProjectCharter_Read", "ProjectCharter").Data("getProjectId"))
+                                .Create(create => create.Action("ProjectCharter_Create", "ProjectCharter").Data("getProjectId"))
+                                .Update(update => update.Action("ProjectCharter_Update", "ProjectCharter"))
+                                .Destroy(destroy => destroy.Action("ProjectCharter_Destroy", "ProjectCharter"))
+                                .Sort(sort => sort.Add(m => m.ProjectCharterId).Descending())
+                                .PageSize(10)
+                            )
+        )
+    </text>);
+
+// Project Team Tab
+items.Add().Text("Project Team").Content(@<text>
+    @(Html.Kendo().Grid<ProjectTeamMember>()
+                        .Name("projectTeamGrid")
+                        .Columns(columns =>
+                        {
+                                    columns.Bound(c => c.ProjectInfoId).Hidden();
+                                    columns.Bound(c => c.ProjectTeamMemberId).Hidden();
+
+                                    columns.Bound(c => c.EmployeeId).Title("Employee").Width(180);
+                                    columns.Bound(c => c.ProjectRole).Title("Role").Width(160);
+                                    columns.Bound(c => c.Department).Width(140);
+                                    columns.Bound(c => c.AllocationPercent).Title("Allocation %").Width(110).Format("{0:N0}%");
+                                    columns.Bound(c => c.StartDate).Title("Start").Format("{0:yyyy-MM-dd}").Width(120);
+                                    columns.Bound(c => c.EndDate).Title("End").Format("{0:yyyy-MM-dd}").Width(120);
+                                    columns.Bound(c => c.IsActive).Title("Active").Width(90).ClientTemplate("#=IsActive ? 'Yes' : 'No'#");
+
+                                    columns.Command(command =>
+                                    {
+                                        command.Edit();
+                                        command.Destroy();
+                                    }).Width(200);
+                                })
+                        .ToolBar(toolbar =>
+                        {
+                                    toolbar.Create().Text("Add Team Member");
+                                })
+                        .Editable(editable => editable
+                            .Mode(GridEditMode.PopUp)
+                            .Window(w => w.Title("Team Member Form").Width(700))
+                            .TemplateName("ProjectTeamMemberEditor")
+                        )
+                        .Sortable()
+                        .Filterable()
+                        .Scrollable(s => s.Height(600))
+                        .Pageable(pageable => pageable
+                            .Refresh(true)
+                            .PageSizes(true)
+                            .ButtonCount(5))
+                        .DataSource(dataSource => dataSource
+                            .Ajax()
+                            .Model(model =>
+                            {
+                                        model.Id(p => p.ProjectTeamMemberId);
+                                        model.Field(p => p.ProjectInfoId).Editable(false);
+                                        model.Field(p => p.ProjectTeamMemberId).Editable(false);
+                                        model.Field(p => p.DateCreated).Editable(false);
+                                        model.Field(p => p.CreatedBy).Editable(false);
+                                        model.Field(p => p.LastModified).Editable(false);
+                                        model.Field(p => p.ModifiedBy).Editable(false);
+                                        model.Field(p => p.IsActive).Editable(true);
+                                    })
+                            .Read(read => read.Action("ProjectTeamMember_Read", "ProjectCharter").Data("getProjectId"))
+                            .Create(create => create.Action("ProjectTeamMember_Create", "ProjectCharter").Data("getProjectId"))
+                            .Update(update => update.Action("ProjectTeamMember_Update", "ProjectCharter"))
+                            .Destroy(destroy => destroy.Action("ProjectTeamMember_Destroy", "ProjectCharter"))
+                            .Sort(sort => sort.Add(m => m.ProjectTeamMemberId).Descending())
+                            .PageSize(10)
+                        )
+    )
+</text>);
+    })
+)
+
+<script>
+    function getProjectId() {
+        return { id: $("#projectFilter").data("kendoDropDownList").value() };
+    }
+
+    $(function () {
+        $("#projectFilter").data("kendoDropDownList").bind("change", function () {
+            $("#projectCharterGrid").data("kendoGrid").dataSource.read();
+            $("#projectTeamGrid").data("kendoGrid").dataSource.read();
+        });
+    });
+
+    function approveCharter(e) {
+        e.preventDefault();
+        var dataItem = this.dataItem($(e.currentTarget).closest("tr"));
+        if (dataItem) {
+            if (dataItem.Status == "Approved") {
+                alert("This charter is already approved.");
+                return;
+            }
+
+            if (confirm("Are you sure you want to approve this project charter?")) {
+                $.ajax({
+                    url: '@Url.Action("Approve", "ProjectCharter")',
+                    type: 'POST',
+                    data: { id: dataItem.ProjectCharterId },
+                    success: function (result) {
+                        if (result.success) {
+                            $("#projectCharterGrid").data("kendoGrid").dataSource.read();
+                            toastr.success("Project charter approved successfully.");
+                        } else {
+                            toastr.error(result.message || "Error approving charter.");
+                        }
+                    },
+                    error: function () {
+                        toastr.error("Error approving project charter.");
+                    }
+                });
+            }
+        }
+    }
+
+    function getStatusText(status) {
+        if (!status) return "";
+        var texts = {
+            'Draft': '📄 Draft',
+            'Approved': '✅ Approved',
+            'Active': '🔄 Active',
+            'Completed': '📋 Completed',
+            'Cancelled': '❌ Cancelled'
+        };
+        return texts[status] || status;
+    }
+</script>
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.css" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.js"></script>
+
+<style type="text/css">
+    div.k-edit-form-container {
+        width: auto;
+    }
+
+    .row {
+        margin-bottom: 5px;
+    }
+
+    .k-textbox,
+    .k-numerictextbox,
+    .k-dropdown,
+    .k-dropdowntree,
+    .k-datepicker,
+    .k-upload {
+        width: 90%;
+    }
+
+        .k-picker-wrap .k-input,
+        .k-dropdown .k-dropdown-wrap,
+        .k-dropdowntree .k-dropdown-wrap,
+        .k-numerictextbox .k-input {
+            height: 2.70em;
+        }
+
+    input.k-textbox {
+        height: 2.80em;
+    }
+
+    .k-editor .k-content {
+        height: 70px;
+    }
+</style>

@@ -1,0 +1,125 @@
+@using System.Collections
+@using ExceedERP.Core.Domain.ProjectManagement
+
+@{ Html.RenderPartial("~/Views/Shared/_PMContextNav.cshtml", new ViewDataDictionary { { "ActiveSection", "schedule" }, { "ActivePage", "ResourceCalendar" } }); }
+
+<h4><i class="fa fa-calendar-check-o"></i> Resource Calendar</h4>
+
+@* ── Project filter ── *@
+<div class="row" style="margin-bottom:12px">
+    <div class="col-sm-4">
+        <label class="k-label">Filter by Project</label>
+        @(Html.Kendo().DropDownList()
+            .Name("projectFilter")
+            .OptionLabel("-- All Projects --")
+            .DataTextField("ProjectName")
+            .DataValueField("ProjectInfoId")
+            .BindTo((IEnumerable)ViewData["Projects"])
+            .Events(e => e.Change("onProjectChange"))
+            .HtmlAttributes(new { style = "width:100%" })
+        )
+    </div>
+</div>
+
+@* ── Tabs ── *@
+@(Html.Kendo().TabStrip()
+    .Name("rcTabs")
+    .Items(tabs =>
+    {
+        tabs.Add().Text("<i class='fa fa-toggle-on'></i> Working-Day Calendar").Encoded(false).Selected(true)
+            .Content(@<text>
+                <div style="padding:10px">
+                    <p class="text-muted" style="margin-bottom:8px">
+                        Mark individual dates as working or non-working for Gantt / duration calculations.
+                    </p>
+                    @(Html.Kendo().Grid<ResourceCalendarEntry>()
+                        .Name("calendarGrid")
+                        .Columns(columns =>
+                        {
+                            columns.ForeignKey(c => c.ProjectInfoId, (IEnumerable)ViewData["Projects"], "ProjectInfoId", "ProjectName").Title("Project").Width(200);
+                            columns.Bound(c => c.CalendarDate).Format("{0:MM/dd/yyyy}").Width(130);
+                            columns.Bound(c => c.IsWorkingDay).Title("Working Day").Width(110);
+                            columns.Bound(c => c.Note).Width(260);
+                            columns.Command(c => { c.Edit(); c.Destroy(); }).Width(160);
+                        })
+                        .ToolBar(t => t.Create())
+                        .Editable(e => e.Mode(GridEditMode.InLine))
+                        .Pageable(p => p.PageSizes(true))
+                        .Sortable().Filterable()
+                        .DataSource(ds => ds
+                            .Ajax()
+                            .Model(m => m.Id(p => p.ResourceCalendarEntryId))
+                            .Read(r => r.Action("ResourceCalendar_Read", "ResourceCalendar").Data("getProjectId"))
+                            .Create(c => c.Action("ResourceCalendar_Create", "ResourceCalendar").Data("getProjectId"))
+                            .Update(u => u.Action("ResourceCalendar_Update", "ResourceCalendar"))
+                            .Destroy(d => d.Action("ResourceCalendar_Destroy", "ResourceCalendar"))
+                        )
+                    )
+                </div>
+            </text>);
+
+        tabs.Add().Text("<i class='fa fa-users'></i> Resource Availability").Encoded(false)
+            .Content(@<text>
+                <div style="padding:10px">
+                    <p class="text-muted" style="margin-bottom:8px">
+                        Define date-range windows for each resource (e.g. <em>Crane: Jan–Feb</em>, <em>Electrician: May</em>).
+                        Use this to check resource conflicts before scheduling activities.
+                    </p>
+                    @(Html.Kendo().Grid<ResourceAvailability>()
+                        .Name("availGrid")
+                        .Columns(columns =>
+                        {
+                            columns.ForeignKey(c => c.ProjectInfoId, (IEnumerable)ViewData["Projects"], "ProjectInfoId", "ProjectName").Title("Project").Width(180);
+                            columns.Bound(c => c.ResourceName).Title("Resource").Width(180);
+                            columns.Bound(c => c.ResourceType).Title("Type").Width(110)
+                                .ClientTemplate("#= resourceTypeLabel(ResourceType) #");
+                            columns.Bound(c => c.AvailableFrom).Format("{0:MMM dd, yyyy}").Width(130).Title("From");
+                            columns.Bound(c => c.AvailableTo).Format("{0:MMM dd, yyyy}").Width(130).Title("To");
+                            columns.Bound(c => c.UnitsAvailable).Title("Units").Format("{0:n1}").Width(80);
+                            columns.Bound(c => c.Unit).Width(80);
+                            columns.Bound(c => c.Note).Width(200);
+                            columns.Command(c => { c.Edit(); c.Destroy(); }).Width(160);
+                        })
+                        .ToolBar(t => t.Create())
+                        .Editable(e => e.Mode(GridEditMode.PopUp)
+                            .Window(w => w.Width(640).Title("Resource Availability"))
+                            .TemplateName("ResourceAvailabilityTemplate"))
+                        .Pageable(p => p.PageSizes(true))
+                        .Sortable().Filterable()
+                        .DataSource(ds => ds
+                            .Ajax()
+                            .Model(m =>
+                            {
+                                m.Id(p => p.ResourceAvailabilityId);
+                                m.Field(p => p.AvailableFrom).DefaultValue(DateTime.Today);
+                                m.Field(p => p.AvailableTo).DefaultValue(DateTime.Today.AddMonths(1));
+                                m.Field(p => p.UnitsAvailable).DefaultValue(1m);
+                            })
+                            .Read(r => r.Action("ResourceAvailability_Read", "ResourceCalendar").Data("getProjectId"))
+                            .Create(c => c.Action("ResourceAvailability_Create", "ResourceCalendar").Data("getProjectId"))
+                            .Update(u => u.Action("ResourceAvailability_Update", "ResourceCalendar"))
+                            .Destroy(d => d.Action("ResourceAvailability_Destroy", "ResourceCalendar"))
+                        )
+                    )
+                </div>
+            </text>);
+    })
+)
+
+<script>
+    var resourceTypes = { 0: "Labor", 1: "Equipment", 2: "Material", 3: "Other" };
+    function resourceTypeLabel(val) { return resourceTypes[val] || val; }
+
+    function getProjectId() {
+        var v = $("#projectFilter").data("kendoDropDownList").value();
+        return v ? { id: v } : {};
+    }
+
+    function onProjectChange() {
+        // Reload both grids when the project filter changes
+        var grid1 = $("#calendarGrid").data("kendoGrid");
+        var grid2 = $("#availGrid").data("kendoGrid");
+        if (grid1) grid1.dataSource.read();
+        if (grid2) grid2.dataSource.read();
+    }
+</script>

@@ -1,0 +1,78 @@
+@model ExceedERP.Core.Domain.ProjectManagement.ProjectAgreement
+
+<form id="lineForm" method="post">
+
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">
+                    @Html.LabelFor(m => m.ProjectInfoId)
+                </div>
+                <div>
+                    @(Html.Kendo().DropDownListFor(m => m.ProjectInfoId)
+                        .OptionLabel("Select..")
+                        .DataTextField("ProjectName")
+                        .DataValueField("ProjectInfoId")
+                        .DataSource(dataSourceId =>
+                        {
+                            dataSourceId.Read(read => read.Action("GetAllProjectInfos", "ProjectManagementDataProvider", new { Area = "ProjectManagement" }).Data("sendForgery"))
+                            .ServerFiltering(true);
+                        })
+                        .Filter(FilterType.Contains)
+                        .ValuePrimitive(true)
+                    )
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">
+                    @Html.LabelFor(m => m.Currency)
+                </div>
+                <div>
+                    @(Html.Kendo().TextBoxFor(m => m.Currency))
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">
+                    @Html.LabelFor(m => m.AgreedPrice)
+                </div>
+                <div>
+                    @(Html.Kendo().NumericTextBoxFor(m => m.AgreedPrice).Format("n2"))
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">
+                    @Html.LabelFor(m => m.PaymentRound)
+                </div>
+                <div>
+                    @(Html.Kendo().NumericTextBoxFor(m => m.PaymentRound).Format("0"))
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">
+                    @Html.LabelFor(m => m.TaxType)
+                </div>
+                <div>
+                    @(Html.Kendo().TextBoxFor(m => m.TaxType))
+                </div>
+            </div>
+        </div>
+    </div>
+
+</form>

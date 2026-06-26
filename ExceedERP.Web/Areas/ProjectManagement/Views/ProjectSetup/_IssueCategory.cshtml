@@ -1,0 +1,31 @@
+@using ExceedERP.Core.Domain.ProjectManagement.Setup
+<div class="setup-tab-content">
+    <p class="text-muted">Issue Categories and sub-categories .</p>
+    @(Html.Kendo().Grid<IssueCategoryLookup>()
+                .Name("gridIssueCategory")
+                .Columns(columns =>
+                {
+                    columns.Bound(c => c.CategoryCode).Width(130).Title("Code");
+                    columns.Bound(c => c.Description).Width(220);
+                    columns.Bound(c => c.SubCategory).Width(200).Title("Sub-category");
+                    columns.Bound(c => c.IsActive).Width(70).Title("Active");
+                    columns.Command(c => { c.Edit(); c.Destroy(); }).Width(180);
+                })
+                .ToolBar(t => { t.Create(); t.Excel(); })
+                .Scrollable(s => s.Height(400))
+                .Sortable().Filterable()
+                .Editable(e => e.Mode(GridEditMode.PopUp)
+                    .TemplateName("IssueCategoryLookupEditor")
+                    .Window(w => w.Width(540).Title("Issue Category")))
+                .Pageable(p => p.Refresh(true).PageSizes(true))
+                .DataSource(ds => ds.Ajax()
+                    .Events(ev => ev.Error("error_handler(\"gridIssueCategory\")"))
+                    .ServerOperation(false)
+                    .Model(m => m.Id(p => p.IssueCategoryLookupId))
+                    .Read(r => r.Action("IssueCategory_Read", "ProjectSetup"))
+                    .Create(r => r.Action("IssueCategory_Create", "ProjectSetup"))
+                    .Update(r => r.Action("IssueCategory_Update", "ProjectSetup"))
+                    .Destroy(r => r.Action("IssueCategory_Destroy", "ProjectSetup"))
+                    .PageSize(10))
+    )
+</div>

@@ -1,0 +1,96 @@
+﻿@model ExceedERP.Core.Domain.ProjectManagement.ResourceRequest
+@using ExceedERP.Helpers.Common
+
+<div class="resource-request-editor" style="padding: 15px 10px;">
+    @Html.HiddenFor(model => model.ResourceRequestId)
+    @Html.HiddenFor(model => model.ProjectInfoId)
+    @Html.HiddenFor(model => model.WbsElementId)
+    @Html.HiddenFor(model => model.ScheduleActivityId)
+    @Html.HiddenFor(model => model.RequestedBy)
+    @Html.HiddenFor(model => model.RequestedDate)
+    @Html.HiddenFor(model => model.ReviewedBy)
+    @Html.HiddenFor(model => model.ReviewedDate)
+    @Html.HiddenFor(model => model.ApprovedBy)
+    @Html.HiddenFor(model => model.ApprovedDate)
+    @Html.HiddenFor(model => model.Status)
+    @Html.HiddenFor(model => model.ApprovedQuantity)
+    @Html.HiddenFor(model => model.DateCreated)
+    @Html.HiddenFor(model => model.LastModified)
+    @Html.HiddenFor(model => model.CreatedBy)
+    @Html.HiddenFor(model => model.ModifiedBy)
+
+    <div class="form-group" style="margin-bottom: 12px;">
+        <label style="font-weight: 600; font-size: 13px; display: block; margin-bottom: 4px;">Request Type</label>
+        @(Html.Kendo().DropDownListFor(model => model.RequestType)
+                    .OptionLabel("Select Request Type")
+                    .DataTextField("Text")
+                    .DataValueField("Value")
+                    .BindTo(EnumExtension.EnumToSelectList(typeof(ExceedERP.Core.Domain.ProjectManagement.ResourceRequestType)))
+                    .HtmlAttributes(new { style = "width: 100%;", required = "required" })
+        )
+    </div>
+
+    <div class="form-group" style="margin-bottom: 12px;">
+        <label style="font-weight: 600; font-size: 13px; display: block; margin-bottom: 4px;">Item Description</label>
+        @(Html.Kendo().TextBoxFor(model => model.ItemDescription).HtmlAttributes(new { style = "width: 100%;", required = "required" }))
+    </div>
+
+    <div style="display: flex; gap: 15px; margin-bottom: 12px;">
+        <div style="flex: 1;">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label style="font-weight: 600; font-size: 13px; display: block; margin-bottom: 4px;">Unit</label>
+                @(Html.Kendo().TextBoxFor(model => model.Unit).HtmlAttributes(new { style = "width: 100%;" }))
+            </div>
+        </div>
+        <div style="flex: 1;">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label style="font-weight: 600; font-size: 13px; display: block; margin-bottom: 4px;">Requested Quantity</label>
+                @(Html.Kendo().NumericTextBoxFor(model => model.RequestedQuantity)
+                            .Format("N0")
+                            .Min(0)
+                            .Step(1)
+                            .HtmlAttributes(new { style = "width: 100%;", required = "required" })
+                )
+            </div>
+        </div>
+    </div>
+
+    <div class="form-group" style="margin-bottom: 12px;">
+        <label style="font-weight: 600; font-size: 13px; display: block; margin-bottom: 4px;">Required By Date</label>
+        @(Html.Kendo().DatePickerFor(model => model.RequiredByDate).Format("MM/dd/yyyy").HtmlAttributes(new { style = "width: 100%;" }))
+    </div>
+
+    <div class="form-group" style="margin-bottom: 12px;">
+        <label style="font-weight: 600; font-size: 13px; display: block; margin-bottom: 4px;">Remarks</label>
+        @Html.TextAreaFor(model => model.Remarks, new {
+            style = "width: 100%; padding: 8px 12px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; min-height: 60px; font-family: inherit; font-size: 14px;",
+            rows = 3,
+            @class = "k-textbox"
+        })
+    </div>
+</div>
+
+<style>
+    .resource-request-editor .k-widget {
+        width: 100% !important;
+    }
+
+    .resource-request-editor .k-textbox,
+    .resource-request-editor .k-datepicker,
+    .resource-request-editor .k-dropdown,
+    .resource-request-editor .k-numerictextbox {
+        width: 100% !important;
+    }
+
+        .resource-request-editor .k-datepicker .k-picker-wrap,
+        .resource-request-editor .k-numerictextbox .k-numeric-wrap {
+            width: 100% !important;
+        }
+
+    .resource-request-editor input.k-input {
+        height: 34px;
+        padding: 6px 12px;
+        box-sizing: border-box;
+        width: 100% !important;
+    }
+</style>

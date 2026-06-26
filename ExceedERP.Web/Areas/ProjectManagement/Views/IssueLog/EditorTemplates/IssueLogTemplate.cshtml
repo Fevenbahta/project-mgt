@@ -1,0 +1,108 @@
+@model ExceedERP.Core.Domain.ProjectManagement.IssueLog
+
+<form id="lineForm" method="post">
+    @Html.HiddenFor(m => m.IssueLogId)
+
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.ProjectInfoId)</div>
+                <div>
+                    @(Html.Kendo().DropDownListFor(m => m.ProjectInfoId)
+                        .OptionLabel("Select..")
+                        .DataTextField("ProjectName").DataValueField("ProjectInfoId")
+                        .DataSource(d => d.Read(r => r.Action("GetAllProjectInfos", "ProjectManagementDataProvider", new { Area = "ProjectManagement" }).Data("sendForgery")))
+                        .Filter(FilterType.Contains).ValuePrimitive(true))
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.IssueTitle)</div>
+                <div>@(Html.Kendo().TextBoxFor(m => m.IssueTitle))</div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.IssueCategoryLookupId)</div>
+                <div>
+                    @(Html.Kendo().DropDownListFor(m => m.IssueCategoryLookupId)
+                        .Name("IssueCategoryLookupId")
+                        .OptionLabel("Select..")
+                        .DataTextField("Description")
+                        .DataValueField("IssueCategoryLookupId")
+                        .BindTo((System.Collections.IEnumerable)ViewData["IssueCategoryLookups"])
+                        .Filter(FilterType.Contains)
+                        .ValuePrimitive(true))
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.Priority)</div>
+                <div>@(Html.Kendo().DropDownListFor(m => m.Priority).BindTo(Enum.GetValues(typeof(ExceedERP.Core.Domain.ProjectManagement.IssuePriority))))</div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.Status)</div>
+                <div>@(Html.Kendo().DropDownListFor(m => m.Status).BindTo(Enum.GetValues(typeof(ExceedERP.Core.Domain.ProjectManagement.IssueStatus))))</div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.DateRaised)</div>
+                <div>@(Html.Kendo().DatePickerFor(m => m.DateRaised))</div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.AssignedTo)</div>
+                <div>@(Html.Kendo().TextBoxFor(m => m.AssignedTo))</div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.DateResolved)</div>
+                <div>@(Html.Kendo().DatePickerFor(m => m.DateResolved))</div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-8">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.Description)</div>
+                <div>@Html.TextAreaFor(m => m.Description, new { rows = 3, @class = "k-textbox", style = "width:100%" })</div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-8">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.ResolutionAction)</div>
+                <div>@Html.TextAreaFor(m => m.ResolutionAction, new { rows = 3, @class = "k-textbox", style = "width:100%" })</div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-8">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.RootCause)</div>
+                <div>@Html.TextAreaFor(m => m.RootCause, new { rows = 2, @class = "k-textbox", style = "width:100%" })</div>
+            </div>
+        </div>
+    </div>
+</form>

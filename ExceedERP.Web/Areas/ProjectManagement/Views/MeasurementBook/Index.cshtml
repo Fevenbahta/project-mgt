@@ -1,0 +1,122 @@
+@using System.Collections
+@using ExceedERP.Core.Domain.ProjectManagement
+@using ExceedERP.Web.Areas.ProjectManagement.Controllers
+
+@{ Html.RenderPartial("~/Views/Shared/_PMContextNav.cshtml", new ViewDataDictionary { { "ActiveSection", "control" }, { "ActivePage", "MeasurementBook" } }); }
+
+<h4><i class="fa fa-book"></i> Measurement Book (MB/ME)</h4>
+
+@* ── Project filter ── *@
+<div class="row" style="margin-bottom:12px">
+    <div class="col-sm-4">
+        <label class="k-label">Filter by Project</label>
+        @(Html.Kendo().DropDownList()
+            .Name("mbProjectFilter")
+            .OptionLabel("-- All Projects --")
+            .DataTextField("ProjectName")
+            .DataValueField("ProjectInfoId")
+            .BindTo((IEnumerable)ViewData["Projects"])
+            .Events(e => e.Change("onMbProjectChange"))
+            .HtmlAttributes(new { style = "width:100%" })
+        )
+    </div>
+</div>
+
+@(Html.Kendo().Grid<MeasurementBookViewModel>()
+    .Name("mbGrid")
+    .Columns(columns =>
+    {
+        columns.ForeignKey(c => c.ProjectInfoId, (IEnumerable)ViewData["Projects"], "ProjectInfoId", "ProjectName")
+               .Title("Project").Width(160);
+        columns.Bound(c => c.WbsDisplay).Title("WBS Element").Width(210);
+        columns.Bound(c => c.MbNumber).Title("MB/ME No").Width(110);
+        columns.Bound(c => c.MeasurementDate).Format("{0:MM/dd/yyyy}").Width(115);
+        columns.Bound(c => c.Description).Width(180);
+        columns.Bound(c => c.PlannedQty).Title("Plan Qty").Format("{0:n2}").Width(90);
+        columns.Bound(c => c.MeasuredQty).Title("Measured").Format("{0:n2}").Width(90);
+        columns.Bound(c => c.Unit).Width(65);
+        columns.Bound(c => c.Rate).Format("{0:n2}").Width(80);
+        columns.Bound(c => c.VarianceQty).Title("Var Qty").Format("{0:n2}").Width(85)
+            .ClientTemplate("<span style='color:#= VarianceQty < 0 ? \"red\" : \"green\" #'>#= kendo.format(\"{0:n2}\", VarianceQty) #</span>");
+        columns.Bound(c => c.VarianceAmount).Title("Var Amt").Format("{0:c}").Width(100)
+            .ClientTemplate("<span style='color:#= VarianceAmount < 0 ? \"red\" : \"green\" #'>#= kendo.format(\"{0:c}\", VarianceAmount) #</span>");
+        columns.Bound(c => c.Status).Width(95);
+        columns.Command(c => { c.Edit(); c.Destroy(); }).Width(160);
+    })
+    .ToolBar(t => { t.Create(); t.Excel(); })
+    .Editable(e => e.Mode(GridEditMode.PopUp)
+        .Window(w => w.Width(760).Title("Measurement Book"))
+        .TemplateName("MeasurementBookTemplate"))
+    .Pageable(p => p.Refresh(true).PageSizes(true).ButtonCount(5))
+    .Sortable().Filterable().Scrollable(s => s.Height(550))
+    .DataSource(ds => ds
+        .Ajax()
+        .ServerOperation(false)
+        .Model(m =>
+        {
+            m.Id(p => p.MeasurementBookId);
+            m.Field(p => p.WbsDisplay).Editable(false);
+            m.Field(p => p.MeasurementDate).DefaultValue(DateTime.Today);
+        })
+        .Read(r  => r.Action("MeasurementBook_Read",    "MeasurementBook").Data("getMbProjectId"))
+        .Create(c => c.Action("MeasurementBook_Create",  "MeasurementBook").Data("getMbProjectId"))
+        .Update(u => u.Action("MeasurementBook_Update",  "MeasurementBook"))
+        .Destroy(d => d.Action("MeasurementBook_Destroy", "MeasurementBook"))
+        .Sort(s => s.Add(m => m.MeasurementDate).Descending())
+        .PageSize(15)
+    )
+)
+
+
+<script>
+    // Existing Index.cshtml functions
+    function getMbProjectId() {
+        var v = $("#mbProjectFilter").data("kendoDropDownList").value();
+        return v ? { id: v } : {};
+    }
+    function onMbProjectChange() {
+        $("#mbGrid").data("kendoGrid").dataSource.read();
+    }
+
+    // --- Added from Editor Template to prevent timing/scoping errors ---
+
+    // When Project changes → reload WBS dropdown
+    function onMbEditorProjectChanged() {
+        var wbs = $("#WbsElementId").data("kendoDropDownList");
+        if (wbs) { wbs.value(null); wbs.dataSource.read(); }
+    }
+
+    // Passes current project to WBS endpoint
+    function getMbEditorWbsFilter() {
+        var pid = $("#ProjectInfoId").data("kendoDropDownList");
+        return { projectInfoId: pid ? pid.value() : 0 };
+    }
+
+    // Auto-compute variance fields on qty/rate change
+    function recalcMbVariance() {
+        var planned = $("#PlannedQty").data("kendoNumericTextBox");
+        var measured = $("#MeasuredQty").data("kendoNumericTextBox");
+        var rate = $("#Rate").data("kendoNumericTextBox");
+        var varQty = $("#VarianceQty").data("kendoNumericTextBox");
+        var varAmt = $("#VarianceAmount").data("kendoNumericTextBox");
+
+        if (!planned || !measured || !rate || !varQty || !varAmt) return;
+
+        var vq = (measured.value() || 0) - (planned.value() || 0);
+        var va = vq * (rate.value() || 0);
+        varQty.value(vq);
+        varAmt.value(va);
+    }
+
+    // Global listeners for the popup lifecycle
+    $(document).on("open", ".k-window", function () {
+        var pid = $("#ProjectInfoId").data("kendoDropDownList");
+        if (pid && pid.value() > 0) {
+            var wbs = $("#WbsElementId").data("kendoDropDownList");
+            if (wbs && wbs.dataSource.data().length === 0) wbs.dataSource.read();
+        }
+    });
+
+    // Delegate change event to the body since fields are loaded dynamically via the popup
+    $(document).on("change", "#PlannedQty, #MeasuredQty, #Rate", recalcMbVariance);
+</script>

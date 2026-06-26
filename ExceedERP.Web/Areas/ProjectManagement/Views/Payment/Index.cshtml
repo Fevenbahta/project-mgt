@@ -1,0 +1,204 @@
+@{ Html.RenderPartial("~/Views/Shared/_PMContextNav.cshtml", new ViewDataDictionary { { "ActiveSection", "contract" }, { "ActivePage", "Payment" } }); }
+
+<h4><i class="fa fa-money"></i> Payment Tracking</h4>
+
+@(Html.Kendo().Grid<ExceedERP.Core.Domain.ProjectManagement.ProjectPayment>()
+                      .Name("grid")
+                      .Columns(columns =>
+                      {
+                          columns.ForeignKey(c => c.ProjectAgreementId, (IEnumerable)ViewData["ProjectAgreement"], "ProjectAgreementId", "ProjectName").Width(100).Title("Project Name");
+                          columns.Bound(c => c.FsNo);
+                          columns.Bound(c => c.Date);
+                          columns.Bound(c => c.AmountUSD);
+                          columns.Bound(c => c.AmountETB);
+                          columns.Command(command => { command.Edit(); command.Destroy(); }).Width(180);
+                      })
+                      .ToolBar(toolbar => { toolbar.Create(); })
+                      .Editable(editable => editable.Mode(GridEditMode.PopUp).TemplateName("PaymentTemplate").Window(c => c.Title("Payment Form")))
+                      .Pageable()
+                      .Sortable(sortable => { sortable.SortMode(GridSortMode.SingleColumn); })
+                      .Filterable()
+                      .Scrollable()
+                      .Events(events =>
+                      {
+                          events.DataBound("onDataBound");
+                          events.DetailExpand("detailExpand");
+                      })
+                      .DataSource(dataSource => dataSource
+                          .Ajax()
+                          .Model(model => model.Id(p => p.ProjectPaymentId))
+                          .Read(read => read.Action("Payments_Read", "Payment").Data("sendForgery"))
+                          .Create(create => create.Action("Payments_Create", "Payment").Data("sendForgery"))
+                          .Update(update => update.Action("Payments_Update", "Payment").Data("sendForgery"))
+                          .Destroy(destroy => destroy.Action("Payments_Destroy", "Payment").Data("sendForgery"))
+                      ).ClientDetailTemplateId("Detail")
+)
+
+<script id="Detail" type="text/kendo-template">
+    @(Html.Kendo().TabStrip().
+                                                Name("tab_#=ProjectPaymentId#")
+                                                .Items(itema =>
+                                                {
+                                                    itema.Add().Text("Detail").Content(
+                                         "<div class='row'>" +
+                                    "<div class='col-sm-4' id='detail_1'>"
+                                    + "<ul> " +
+                                    "<li><label>Status :</label>#= Status # </li>" +
+                                    "<li><label>Approved By:</label>#= OnlineApprovedBy # </li>" +
+                                    "<li><label>Approved Time:</label>#= OnlineApprovedTime #</li>" +
+                                    "</ul>" +
+                                    "</div>" +
+                                    "</div>"
+                                            );
+                                                    itema.Add().Text("Payment Details")
+                                                    .Content(
+                                                @<text>
+                                                    # if (IsSendForApproval == false)
+                                                    {#
+                                                    <a onclick='return sendForApproval("#=ProjectPaymentId#")' href='\#' title="Send For Closing"><i class="fa fa-share-square fa-2x"></i></a>
+                                                    #}#
+                                                    @PaymentDetail()
+                                                </text>);
+                                                            itema.Add().Text("Validation").Content(
+                    @<text>
+                        @Validation()
+                    </text>);
+                                            }).ToClientTemplate()
+    )
+</script>
+
+@helper PaymentDetail()
+{
+    @(Html.Kendo().Grid<ExceedERP.Core.Domain.ProjectManagement.ProjectPaymentDetail>()
+                                      .Name("payment_#=ProjectPaymentId#")
+                                      .Columns(columns =>
+                                      {
+                                          columns.ForeignKey(c => c.ProjectPaymentScheduleId, (IEnumerable)ViewData["ProjectPaymentSchedule"], "ProjectPaymentScheduleId", "PaymentRoundName").EditorTemplateName("PaymentRoundNamesTemplate").Title("Project Payment Schedule");
+                                          columns.Bound(c => c.Amount);
+                                          columns.Bound(c => c.PaymentMethod);
+                                          columns.Bound(c => c.RecieptRefNo);
+                                          columns.Bound(c => c.RecieptDate);
+                                          columns.Command(command => { command.Edit(); command.Destroy(); }).Width(180);
+                                      })
+                                      .ToolBar(toolbar => { toolbar.Create(); })
+                                      .Editable(editable => editable.Mode(GridEditMode.InLine))
+                                      .Pageable()
+                                      .Filterable()
+                                      .Scrollable()
+                                      .Events(events => { events.Edit("onEdit"); events.DataBound("childDataBound"); })
+                                      .DataSource(dataSource => dataSource
+                                          .Ajax()
+                                          .Model(model => model.Id(p => p.ProjectPaymentDetailId))
+                                          .Read(read => read.Action("PaymentDetails_Read", "PaymentDetail", new { id = "#=ProjectPaymentId #" }).Data("sendForgery"))
+                                          .Create(create => create.Action("PaymentDetails_Create", "PaymentDetail", new { id = "#=ProjectPaymentId #" }).Data("sendForgery"))
+                                          .Update(update => update.Action("PaymentDetails_Update", "PaymentDetail").Data("sendForgery"))
+                                          .Destroy(destroy => destroy.Action("PaymentDetails_Destroy", "PaymentDetail").Data("sendForgery"))
+                                      ).ToClientTemplate()
+    )
+}
+
+@helper Validation()
+{
+    @(Html.Kendo().Grid<ExceedERP.Core.Domain.ProjectManagement.ProjectPayment>()
+                    .Name("validation#=ProjectPaymentId#")
+                    .Columns(columns =>
+                    {
+                        columns.Bound(c => c.Status);
+                        columns.Bound(c => c.OnlineApprovedBy);
+                        columns.Command(command =>
+                        {
+                            command.Custom("cmd-approve-request").Text("Approve").Click("approvePayment").HtmlAttributes(new { @class = "approve" });
+                            command.Custom("cmd-reject-request").Text("Reject").Click("rejectPayment").HtmlAttributes(new { @class = "reject" });
+                        }).Width(200);
+                    })
+                    .Events(ev => ev.DataBound("validationDataBound"))
+                    .DataSource(dataSource => dataSource
+                        .Ajax()
+                        .ServerOperation(false)
+                        .Events(ev => ev.Error("error_handler(\"validation#=ProjectPaymentId#\")").RequestStart("onRequestStart(\"validation#=ProjectPaymentId#\")").RequestEnd("onRequestEnd(\"validation#=ProjectPaymentId#\")"))
+                        .PageSize(5)
+                        .Model(model => model.Id(p => p.ProjectPaymentId))
+                        .Read(read => read.Action("PaymentValidations_Read", "Payment", new { id = "#=ProjectPaymentId #" }).Data("sendForgery"))
+                        .Sort(sort => { sort.Add(m => m.LastModified).Descending(); }).PageSize(10))
+                    .Pageable()
+                    .Sortable()
+                    .ToClientTemplate())
+}
+
+<script>
+    var masterId; var codeid; var flag = 0;
+    function detailExpand(e) {
+        var masterRow = e.masterRow;
+        var masterGrid = $("#grid").data("kendoGrid");
+        var masterDataItem = masterGrid.dataItem(masterRow);
+        codeid = masterDataItem.ProjectPaymentId;
+        masterId = masterDataItem.ProjectPaymentId;
+        flag = (masterDataItem.IsOnlineApproved || masterDataItem.IsTransferred) ? 1 : 0;
+    }
+    function onDataBound(e) {
+        this.expandRow(this.tbody.find("tr.k-master-row").first());
+        var grid = this;
+        grid.tbody.find("tr[role='row']").each(function () {
+            var model = grid.dataItem(this);
+            if (model.IsOnlineApproved) { $(this).css("background-color", "#7FFFD4"); $(this).find(".k-grid-delete").remove(); $(this).find(".k-grid-edit").remove(); }
+            else if (model.Status == "Rejected") { $(this).css("background-color", "#ffb3b3"); }
+            else { $(this).find(".k-grid-void").remove(); }
+        });
+    }
+    function childDataBound() {
+        if (flag == 1) {
+            var lineItemGrid = $("#Line_Items" + codeid).data("kendoGrid");
+            if (!lineItemGrid) return;
+            var gridData = lineItemGrid.dataSource.view();
+            for (var i = 0; i < gridData.length; i++) {
+                var currenRow = lineItemGrid.table.find("tr[data-uid='" + gridData[i].uid + "']");
+                $(currenRow).find(".k-grid-edit").hide(); $(currenRow).find(".k-grid-delete").hide();
+                if (gridData[i].IsReturned) $(currenRow).css("background-color", "#ffb3b3");
+            }
+        }
+    }
+    function onEdit(e) { $("#Amount").attr("disabled", true); }
+    function onChangeProjectAgreement() {
+        var projectAgreementId = $("#ProjectAgreementId").data("kendoDropDownList").value();
+        $.ajax({ type: "POST", url: '@Url.Action("GetProjectAgreementItems", "ProjectManagementDataProvider", new { area = "ProjectManagement"})', data: { projectAgreementId: projectAgreementId },
+            success: function (result) { $('#AmountUSD').val(result.AmountUSD).trigger("change"); }, error: function () { alert("Error method"); } });
+    }
+    function onChangeProjectPayment() {
+        var id = this.value();
+        $.ajax({ type: "POST", url: '@Url.Action("getPaymentSchedule", "ProjectManagementDataProvider", new { area = "ProjectManagement"})', data: { projectPaymentScheduleId: id },
+            success: function (result) { $('#Amount').val(result.Amount).trigger("change"); }, error: function () { alert("Error method"); } });
+    }
+    function sendForApproval(PaymentId) {
+        $.ajax({ type: "POST", url: '@Url.Action("SendForApproval", "Payment", new { area = "ProjectManagement" })', data: { PaymentId: PaymentId },
+            success: function (result) { alert(result); location.reload(true); }, error: function (result) { alert(result); } });
+    }
+    function approvePayment() {
+        if (confirm("Are you sure to approve this record?")) {
+            $.ajax({ type: "POST", url: '@Url.Action("PaymentValidation", "Payment", new { area = "ProjectManagement" })', data: { id: masterId },
+                success: function (result) { alert(result); location.reload(true); }, error: function (result) { alert(result); } });
+        }
+    }
+    function rejectPayment() {
+        if (confirm("Are you sure to reject this record?")) {
+            $.ajax({ type: "POST", url: '@Url.Action("PaymentRejection", "Payment", new { area = "ProjectManagement" })', data: { id: masterId },
+                success: function (result) { alert(result); location.reload(true); }, error: function (result) { alert(result); } });
+        }
+    }
+    function validationDataBound(e) {
+        var grid = this;
+        grid.tbody.find("tr[role='row']").each(function () {
+            var model = grid.dataItem(this);
+            if (model.IsSendForApproval == true && model.IsOnlineApproved == false) { $(this).find(".k-grid-cmd-approve-request").show(); $(this).find(".k-grid-cmd-reject-request").show(); }
+            else { $(this).find(".k-grid-cmd-approve-request").hide(); $(this).find(".k-grid-cmd-reject-request").hide(); }
+        });
+    }
+    function error_handler(gridName) { return function (e) { console.log("Error in " + gridName + ":", e); }; }
+    function onRequestStart(gridName) { return function (e) {}; }
+    function onRequestEnd(gridName) { return function (e) {}; }
+</script>
+<style>
+    .approve { background-color: darkgreen; color: white; }
+    .approve:hover { background-color: forestgreen; color: white; }
+    .reject { background-color: darkred; color: white; }
+    .reject:hover { background-color: red; color: white; }
+</style>

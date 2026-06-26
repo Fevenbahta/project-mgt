@@ -1,0 +1,58 @@
+@using System.Collections
+
+@{ Html.RenderPartial("~/Views/Shared/_PMContextNav.cshtml", new ViewDataDictionary { { "ActiveSection", "control" }, { "ActivePage", "TaskAssignment" } }); }
+
+<h4><i class="fa fa-tasks"></i> Task Assignment</h4>
+
+@(Html.Kendo().Grid<ExceedERP.Core.Domain.ProjectManagement.TaskAssignment>()
+      .Name("grid")
+      .Columns(columns =>
+      {
+          columns.ForeignKey(c => c.ProjectInfoId, (IEnumerable)ViewData["Projects"], "ProjectInfoId", "ProjectName").Title("Project").Width(180);
+          columns.ForeignKey(c => c.ProjectTaskId, (IEnumerable)ViewData["Tasks"], "ProjectTaskId", "TaskName").Title("Task").Width(180);
+          columns.Bound(c => c.TaskStatus).Width(110);
+          columns.Bound(c => c.Percent).ClientTemplate("<div class='taskProgress'></div>").ClientFooterTemplate("Avg: \\#=average\\#%").Width(140);
+          columns.Bound(c => c.DateCreated).Format("{0:MM/dd/yyyy}").Width(120);
+          columns.Bound(c => c.LastModified).Format("{0:MM/dd/yyyy}").Width(120);
+          columns.Bound(c => c.CreatedBy).Width(120);
+          columns.Bound(c => c.ModifiedBy).Width(120);
+          columns.Command(command => { command.Edit(); command.Destroy(); }).Width(180);
+      })
+      .ToolBar(toolbar => { toolbar.Create(); toolbar.Excel(); })
+      .Editable(editable => editable.Mode(GridEditMode.PopUp)
+          .TemplateName("TaskAssignmentTemplate")
+          .Window(w => w.Title("Task Assignment").Width(750)))
+      .Pageable(p => p.Refresh(true).PageSizes(true).ButtonCount(5))
+      .Sortable().Filterable().Scrollable(s => s.Height(550))
+      .Events(ev => ev.DataBound("taskAssignmentDataBound"))
+      .DataSource(ds => ds
+          .Ajax()
+          .Aggregates(a => a.Add(p => p.Percent).Average())
+          .ServerOperation(false)
+          .Model(m =>
+          {
+              m.Id(p => p.TaskAssignmentId);
+              m.Field(p => p.ProjectInfoId).DefaultValue(0);
+              m.Field(p => p.ProjectTaskId).DefaultValue(0);
+          })
+          .Read(r => r.Action("TaskAssignments_Read", "TaskAssignment").Data("sendForgery"))
+          .Create(c => c.Action("TaskAssignments_Create", "TaskAssignment").Data("sendForgery"))
+          .Update(u => u.Action("TaskAssignments_Update", "TaskAssignment").Data("sendForgery"))
+          .Destroy(d => d.Action("TaskAssignments_Destroy", "TaskAssignment").Data("sendForgery"))
+          .Sort(sort => sort.Add(m => m.LastModified).Descending())
+          .PageSize(10)
+      )
+)
+
+<script>
+    function taskAssignmentDataBound() {
+        var grid = this;
+        grid.tbody.find("tr[role='row']").each(function () {
+            var model = grid.dataItem(this);
+            $(this).find(".taskProgress").kendoProgressBar({ value: model.Percent, min: 0, max: 100, type: "percent" });
+        });
+    }
+</script>
+<style>
+    .taskProgress { width: 265px; display: block; }
+</style>

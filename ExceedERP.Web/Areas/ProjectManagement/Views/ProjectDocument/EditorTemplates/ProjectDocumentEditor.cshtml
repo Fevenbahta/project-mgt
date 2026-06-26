@@ -1,0 +1,74 @@
+﻿@model ExceedERP.Core.Domain.ProjectManagement.ProjectDocument
+
+<div class="project-document-editor" style="padding: 15px 10px;">
+    @Html.HiddenFor(model => model.ProjectDocumentId)
+    @Html.HiddenFor(model => model.ProjectInfoId)
+    @Html.HiddenFor(model => model.CurrentVersionNo)
+    @Html.HiddenFor(model => model.UploadedBy)
+    @Html.HiddenFor(model => model.UploadedDate)
+    @Html.HiddenFor(model => model.Status)
+    @Html.HiddenFor(model => model.ApprovedBy)
+    @Html.HiddenFor(model => model.DateCreated)
+    @Html.HiddenFor(model => model.LastModified)
+    @Html.HiddenFor(model => model.CreatedBy)
+    @Html.HiddenFor(model => model.ModifiedBy)
+
+    <div class="form-group" style="margin-bottom: 12px;">
+        <label style="font-weight: 600; font-size: 13px; display: block; margin-bottom: 4px;">Document Title</label>
+        @(Html.Kendo().TextBoxFor(model => model.DocumentTitle).HtmlAttributes(new { style = "width: 100%;", required = "required" }))
+    </div>
+
+    <div class="form-group" style="margin-bottom: 12px;">
+        <label style="font-weight: 600; font-size: 13px; display: block; margin-bottom: 4px;">Category</label>
+        @(Html.Kendo().DropDownListFor(model => model.Category)
+                    .OptionLabel("Select Category")
+                    .DataTextField("Text")
+                    .DataValueField("Value")
+                    .BindTo(ExceedERP.Helpers.Common.EnumExtension.EnumToSelectList(typeof(ExceedERP.Core.Domain.ProjectManagement.DocumentCategory)))
+                    .HtmlAttributes(new { style = "width: 100%;" })
+        )
+    </div>
+
+    <div class="form-group" style="margin-bottom: 12px;">
+        <label style="font-weight: 600; font-size: 13px; display: block; margin-bottom: 4px;">File Name</label>
+        @(Html.Kendo().TextBoxFor(model => model.FileName).HtmlAttributes(new { style = "width: 100%;", required = "required" }))
+    </div>
+
+    <div class="form-group" style="margin-bottom: 12px;">
+        <label style="font-weight: 600; font-size: 13px; display: block; margin-bottom: 4px;">File Path</label>
+        @(Html.Kendo().TextBoxFor(model => model.FilePath).HtmlAttributes(new { style = "width: 100%;" }))
+    </div>
+
+    <div class="form-group" style="margin-bottom: 12px;">
+        <label style="font-weight: 600; font-size: 13px; display: block; margin-bottom: 4px;">Retention Until Date</label>
+        @(Html.Kendo().DatePickerFor(model => model.RetentionUntilDate).Format("MM/dd/yyyy").HtmlAttributes(new { style = "width: 100%;" }))
+    </div>
+
+    <div class="form-group" style="margin-bottom: 12px;">
+        <label style="font-weight: 600; font-size: 13px; display: block; margin-bottom: 4px;">Description</label>
+        @(Html.Kendo().TextBoxFor(model => model.Description).HtmlAttributes(new { style = "width: 100%;" }))
+    </div>
+</div>
+
+<style>
+    .project-document-editor .k-widget {
+        width: 100% !important;
+    }
+
+    .project-document-editor .k-textbox,
+    .project-document-editor .k-datepicker,
+    .project-document-editor .k-dropdown {
+        width: 100% !important;
+    }
+
+        .project-document-editor .k-datepicker .k-picker-wrap {
+            width: 100% !important;
+        }
+
+    .project-document-editor input.k-input {
+        height: 34px;
+        padding: 6px 12px;
+        box-sizing: border-box;
+        width: 100% !important;
+    }
+</style>

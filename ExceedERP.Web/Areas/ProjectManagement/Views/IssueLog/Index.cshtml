@@ -1,0 +1,39 @@
+@using System.Collections
+
+@{ Html.RenderPartial("~/Views/Shared/_PMContextNav.cshtml", new ViewDataDictionary { { "ActiveSection", "control" }, { "ActivePage", "IssueLog" } }); }
+
+<h4><i class="fa fa-exclamation-triangle"></i> Issue Log</h4>
+
+@(Html.Kendo().Grid<ExceedERP.Core.Domain.ProjectManagement.IssueLog>()
+        .Name("grid")
+        .Columns(columns =>
+        {
+            columns.ForeignKey(c => c.ProjectInfoId, (IEnumerable)ViewData["Projects"], "ProjectInfoId", "ProjectName").Title("Project").Width(160);
+            columns.Bound(c => c.IssueTitle).Title("Issue Title").Width(200);
+            columns.Bound(c => c.Category).Width(110);
+            columns.Bound(c => c.Priority).Width(90);
+            columns.Bound(c => c.Status).Width(110);
+            columns.Bound(c => c.DateRaised).Format("{0:MM/dd/yyyy}").Width(110);
+            columns.Bound(c => c.RaisedBy).Width(120);
+            columns.Bound(c => c.AssignedTo).Width(120);
+            columns.Command(c => { c.Edit(); c.Destroy(); }).Width(180);
+        })
+        .ToolBar(t => { t.Create(); t.Excel(); })
+        .Editable(e => e.Mode(GridEditMode.PopUp)
+            .Window(w => w.Width(700).Title("Issue Log Form"))
+            .TemplateName("IssueLogTemplate"))
+        .Pageable(p => p.Refresh(true).PageSizes(true).ButtonCount(5))
+        .Sortable()
+        .Filterable()
+        .Scrollable(s => s.Height(500))
+        .ClientDetailTemplateId("issueEscalationTemplate")
+        .DataSource(ds => ds
+            .Ajax()
+            .ServerOperation(false)
+            .Model(m => m.Id(p => p.IssueLogId))
+            .Read(r => r.Action("IssueLog_Read", "IssueLog").Data("sendForgery"))
+            .Create(c => c.Action("IssueLog_Create", "IssueLog").Data("sendForgery"))
+            .Update(u => u.Action("IssueLog_Update", "IssueLog").Data("sendForgery"))
+            .Destroy(d => d.Action("IssueLog_Destroy", "IssueLog").Data("sendForgery"))
+        )
+)

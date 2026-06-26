@@ -1,0 +1,203 @@
+﻿@model ExceedERP.Core.Domain.ProjectManagement.ProjectInfo
+@using ExceedERP.Core.Domain.ProjectManagement
+@using ExceedERP.Core.Domain.ProjectManagement.Setup
+
+@Html.HiddenFor(model => model.ProjectInfoId)
+
+<div class="project-popup-form">
+
+    <div class="row">
+        <div class="col-sm-4">
+            <div class="form-group">
+                @Html.LabelFor(model => model.ProjectName)
+                @Html.Kendo().TextBoxFor(model => model.ProjectName).HtmlAttributes(new { @class = "form-control", style = "width:100%" })
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                @Html.LabelFor(model => model.ProjectCode)
+                @Html.Kendo().TextBoxFor(model => model.ProjectCode).HtmlAttributes(new { @class = "form-control", style = "width:100%" })
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                @Html.LabelFor(model => model.Client)
+                @Html.Kendo().TextBoxFor(model => model.Client).HtmlAttributes(new { @class = "form-control", style = "width:100%" })
+            </div>
+        </div>
+    </div>
+
+    <div class="row" style="margin-top:10px;">
+        <div class="col-sm-4">
+            <div class="form-group">
+                @Html.LabelFor(model => model.ProjectStartDate)
+                @Html.Kendo().DatePickerFor(model => model.ProjectStartDate).HtmlAttributes(new { @class = "form-control", style = "width:100%" })
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                @Html.LabelFor(model => model.ProjectEndDate)
+                @Html.Kendo().DatePickerFor(model => model.ProjectEndDate).HtmlAttributes(new { @class = "form-control", style = "width:100%" })
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                @Html.LabelFor(model => model.ContractAmount)
+                @Html.Kendo().TextBoxFor(model => model.ContractAmount).HtmlAttributes(new { @class = "form-control", style = "width:100%", type = "number", step = "0.01" })
+            </div>
+        </div>
+    </div>
+
+    <div class="row" style="margin-top:10px;">
+        <div class="col-sm-4">
+            <div class="form-group">
+                @Html.LabelFor(model => model.ProjectTypeLookupId)
+                @(Html.Kendo().DropDownListFor(model => model.ProjectTypeLookupId)
+                                            .OptionLabel("--Select--")
+                                            .DataTextField("Description")
+                                            .DataValueField("ProjectTypeLookupId")
+                                            .BindTo((System.Collections.IEnumerable)ViewData["ProjectTypes"])
+                                            .Filter(FilterType.Contains)
+                                            .ValuePrimitive(true)
+                                            .HtmlAttributes(new { @class = "form-control", style = "width:100%" })
+                )
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                @Html.LabelFor(model => model.ProjectCategoryId)
+                @(Html.Kendo().DropDownListFor(model => model.ProjectCategoryId)
+                                            .OptionLabel("--Select--")
+                                            .DataTextField("Description")
+                                            .DataValueField("ProjectCategoryId")
+                                            .BindTo((System.Collections.IEnumerable)ViewData["ProjectCategories"])
+                                            .Filter(FilterType.Contains)
+                                            .ValuePrimitive(true)
+                                            .HtmlAttributes(new { @class = "form-control", style = "width:100%" })
+                )
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                @Html.LabelFor(model => model.ProjectLocation)
+                @Html.Kendo().TextBoxFor(model => model.ProjectLocation).HtmlAttributes(new { @class = "form-control", style = "width:100%" })
+            </div>
+        </div>
+    </div>
+
+    <div class="row" style="margin-top:10px;">
+        <div class="col-sm-4">
+            <div class="form-group">
+                @Html.LabelFor(model => model.Priority)
+                @(Html.Kendo().DropDownListFor(model => model.Priority)
+                                            .OptionLabel("--Select--")
+                                            .BindTo(new SelectList(
+                                                Enum.GetValues(typeof(ProjectPriority)).Cast<ProjectPriority>()
+                                                    .Select(e => new { Value = (int)e, Text = e.ToString() }),
+                                                "Value", "Text"
+                                            ))
+                                            .ValuePrimitive(true)
+                                            .HtmlAttributes(new { @class = "form-control", style = "width:100%" })
+                )
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                @Html.LabelFor(model => model.ProjectStatus)
+                @(Html.Kendo().DropDownListFor(model => model.ProjectStatus)
+                                            .OptionLabel("--Select--")
+                                            .BindTo(new SelectList(
+                                                Enum.GetValues(typeof(ProjectStatuses)).Cast<ProjectStatuses>()
+                                                    .Select(e => new { Value = (int)e, Text = e.ToString() }),
+                                                "Value", "Text"
+                                            ))
+                                            .ValuePrimitive(true)
+                                            .HtmlAttributes(new { @class = "form-control", style = "width:100%" })
+                )
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                @Html.LabelFor(model => model.ProjectPhase)
+                @(Html.Kendo().DropDownListFor(model => model.ProjectPhase)
+                                            .OptionLabel("--Select--")
+                                            .BindTo(new SelectList(
+                                                Enum.GetValues(typeof(ProjectPhase)).Cast<ProjectPhase>()
+                                                    .Select(e => new { Value = (int)e, Text = e.ToString() }),
+                                                "Value", "Text"
+                                            ))
+                                            .ValuePrimitive(true)
+                                            .HtmlAttributes(new { @class = "form-control", style = "width:100%" })
+                )
+            </div>
+        </div>
+    </div>
+
+    <div class="row" style="margin-top:10px;">
+        <div class="col-sm-12">
+            <div class="form-group">
+                @Html.LabelFor(model => model.ProjectSummary)
+                @(Html.Kendo().EditorFor(model => model.ProjectSummary)
+                                            .HtmlAttributes(new { style = "height: 70px; width: 100%;" })
+                )
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+<style>
+
+    .project-popup-form {
+        padding: 15px;
+    }
+
+
+        .project-popup-form .row {
+            margin-bottom: 15px;
+        }
+
+
+        .project-popup-form .form-group {
+            margin-bottom: 10px;
+        }
+
+
+        .project-popup-form label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+
+        .project-popup-form .k-textbox,
+        .project-popup-form .k-dropdown,
+        .project-popup-form .k-datepicker,
+        .project-popup-form .k-numerictextbox,
+        .project-popup-form .k-editor {
+            width: 100% !important;
+        }
+
+
+        .project-popup-form .k-input {
+            width: 100%;
+        }
+
+
+    .k-edit-form-container {
+        width: 100% !important;
+    }
+
+
+        .k-edit-form-container .row {
+            margin-left: -10px;
+            margin-right: -10px;
+        }
+
+
+        .k-edit-form-container [class*="col-sm"] {
+            padding-left: 10px;
+            padding-right: 10px;
+        }
+</style>

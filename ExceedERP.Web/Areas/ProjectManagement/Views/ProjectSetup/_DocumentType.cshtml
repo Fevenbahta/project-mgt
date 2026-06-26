@@ -1,0 +1,33 @@
+@using ExceedERP.Core.Domain.ProjectManagement.Setup
+<div class="setup-tab-content">
+    <p class="text-muted">Configurable document types for version control .</p>
+    @(Html.Kendo().Grid<DocumentTypeLookup>()
+                .Name("gridDocumentType")
+                .Columns(columns =>
+                {
+                    columns.Bound(c => c.DocumentTypeCode).Width(130).Title("Code");
+                    columns.Bound(c => c.Description).Width(240);
+                    columns.Bound(c => c.VersionControlRequired).Width(140).Title("Version Ctrl");
+                    columns.Bound(c => c.DefaultMajorVersion).Width(90).Title("Major Ver");
+                    columns.Bound(c => c.DefaultMinorVersion).Width(90).Title("Minor Ver");
+                    columns.Bound(c => c.IsActive).Width(70).Title("Active");
+                    columns.Command(c => { c.Edit(); c.Destroy(); }).Width(180);
+                })
+                .ToolBar(t => { t.Create(); t.Excel(); })
+                .Scrollable(s => s.Height(400))
+                .Sortable().Filterable()
+                .Editable(e => e.Mode(GridEditMode.PopUp)
+                    .TemplateName("DocumentTypeLookupEditor")
+                    .Window(w => w.Width(560).Title("Document Type")))
+                .Pageable(p => p.Refresh(true).PageSizes(true))
+                .DataSource(ds => ds.Ajax()
+                    .Events(ev => ev.Error("error_handler(\"gridDocumentType\")"))
+                    .ServerOperation(false)
+                    .Model(m => m.Id(p => p.DocumentTypeLookupId))
+                    .Read(r => r.Action("DocumentType_Read", "ProjectSetup"))
+                    .Create(r => r.Action("DocumentType_Create", "ProjectSetup"))
+                    .Update(r => r.Action("DocumentType_Update", "ProjectSetup"))
+                    .Destroy(r => r.Action("DocumentType_Destroy", "ProjectSetup"))
+                    .PageSize(10))
+    )
+</div>

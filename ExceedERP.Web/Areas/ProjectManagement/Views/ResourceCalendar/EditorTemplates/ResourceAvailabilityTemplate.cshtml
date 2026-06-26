@@ -1,0 +1,114 @@
+@model ExceedERP.Core.Domain.ProjectManagement.ResourceAvailability
+@using System.Collections
+
+<form id="raForm" method="post">
+    @Html.HiddenFor(m => m.ResourceAvailabilityId)
+
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-5">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.ProjectInfoId)</div>
+                <div>
+                    @(Html.Kendo().DropDownListFor(m => m.ProjectInfoId)
+                        .OptionLabel("Select project...")
+                        .DataTextField("ProjectName")
+                        .DataValueField("ProjectInfoId")
+                        .DataSource(d => d.Read(r =>
+                            r.Action("GetAllProjectInfos", "ProjectManagementDataProvider", new { Area = "ProjectManagement" })
+                             .Data("sendForgery")))
+                        .Filter(FilterType.Contains)
+                        .ValuePrimitive(true)
+                        .HtmlAttributes(new { style = "width:100%" }))
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.ResourceType)</div>
+                <div>
+                    @(Html.Kendo().DropDownListFor(m => m.ResourceType)
+                        .BindTo(new[]
+                        {
+                            new { Text = "Labor",     Value = 0 },
+                            new { Text = "Equipment", Value = 1 },
+                            new { Text = "Material",  Value = 2 },
+                            new { Text = "Other",     Value = 3 }
+                        })
+                        .DataTextField("Text")
+                        .DataValueField("Value")
+                        .ValuePrimitive(true)
+                        .HtmlAttributes(new { style = "width:100%" }))
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-9">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.ResourceName) <span style="color:red">*</span></div>
+                <div>@(Html.Kendo().TextBoxFor(m => m.ResourceName).HtmlAttributes(new { style = "width:100%", placeholder = "e.g. Crane, Electrician, John Smith" }))</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.AvailableFrom) <span style="color:red">*</span></div>
+                <div>@(Html.Kendo().DatePickerFor(m => m.AvailableFrom).Format("yyyy-MM-dd").HtmlAttributes(new { style = "width:100%" }))</div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.AvailableTo) <span style="color:red">*</span></div>
+                <div>@(Html.Kendo().DatePickerFor(m => m.AvailableTo).Format("yyyy-MM-dd").HtmlAttributes(new { style = "width:100%" }))</div>
+                <span class="text-danger" id="dateRangeError" style="display:none;font-size:12px">
+                    "Available To" must be on or after "Available From".
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-3">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.UnitsAvailable)</div>
+                <div>@(Html.Kendo().NumericTextBoxFor(m => m.UnitsAvailable).Format("n1").Min(0).Step(1).HtmlAttributes(new { style = "width:100%" }))</div>
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.Unit)</div>
+                <div>@(Html.Kendo().TextBoxFor(m => m.Unit).HtmlAttributes(new { style = "width:100%", placeholder = "hr, day, no." }))</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-1"></div>
+        <div class="col-sm-9">
+            <div class="form-group">
+                <div class="k-label">@Html.LabelFor(m => m.Note)</div>
+                <div>@Html.TextAreaFor(m => m.Note, new { rows = 2, @class = "k-textbox", style = "width:100%" })</div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<script>
+    // Client-side date-range guard — catches the error before a round-trip
+    $(document).on("change", "#AvailableTo, #AvailableFrom", function () {
+        var from = $("#AvailableFrom").data("kendoDatePicker").value();
+        var to   = $("#AvailableTo").data("kendoDatePicker").value();
+        if (from && to && to < from) {
+            $("#dateRangeError").show();
+        } else {
+            $("#dateRangeError").hide();
+        }
+    });
+</script>

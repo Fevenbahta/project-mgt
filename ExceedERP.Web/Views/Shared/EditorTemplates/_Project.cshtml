@@ -1,0 +1,32 @@
+﻿@*@if (HttpContext.Current.User.IsInRole("ProjectManagement_User")
+        || HttpContext.Current.User.IsInRole("ProjectManagement_Admin")
+        )
+{*@
+<li class="">
+    <a href="#" class="dropdown-toggle">
+        <i class="menu-icon fa fa-tasks"></i>
+        <span class="menu-text">
+            Project
+        </span>
+        <b class="arrow fa fa-angle-down"></b>
+    </a>
+    <b class="arrow"></b>
+    <ul class="submenu">
+
+        <li id="project-001" class="actionlinlk">@Html.ActionLink("Dashboard", "Index", "ProjectManagementDashboard", new { area = "ProjectManagement" }, null)<b class="arrow"></b></li>
+        <li id="project-002" class="actionlinlk">@Html.ActionLink("Project Info", "Index", "ProjectInfo", new { area = "ProjectManagement" }, null)<b class="arrow"></b></li>
+        <li id="project-003" class="actionlinlk">@Html.ActionLink("Project Agreement", "Index", "ProjectAgreement", new { area = "ProjectManagement" }, null)<b class="arrow"></b></li>
+        <li id="project-004" class="actionlinlk">@Html.ActionLink("Payment", "Index", "Payment", new { area = "ProjectManagement" }, null)<b class="arrow"></b></li>
+        <li id="project-005" class="actionlinlk">@Html.ActionLink("Payment Schedule", "Index", "ProjectPaymentSchedule", new { area = "ProjectManagement" }, null)<b class="arrow"></b></li>
+        <li id="project-006" class="actionlinlk">@Html.ActionLink("Risk Management", "Index", "RiskManagement", new { area = "ProjectManagement" }, null)<b class="arrow"></b></li>
+        <li id="project-007" class="actionlinlk">@Html.ActionLink("Task Assignment", "Index", "TaskAssignment", new { area = "ProjectManagement" }, null)<b class="arrow"></b></li>
+        <li id="project-008" class="actionlinlk">@Html.ActionLink("WBS Elements", "Index", "WbsElement", new { area = "ProjectManagement" }, null)<b class="arrow"></b></li>
+        <li id="project-009" class="actionlinlk">@Html.ActionLink("WBS Estimates", "Index", "WbsEstimate", new { area = "ProjectManagement" }, null)<b class="arrow"></b></li>
+        <li id="project-010" class="actionlinlk">@Html.ActionLink("Cost Baseline", "Index", "CostBaseline", new { area = "ProjectManagement" }, null)<b class="arrow"></b></li>
+        <li id="project-011" class="actionlinlk">@Html.ActionLink("Billing Milestones", "Index", "BillingMilestone", new { area = "ProjectManagement" }, null)<b class="arrow"></b></li>
+        <li id="project-012" class="actionlinlk">@Html.ActionLink("Project Scheduling", "Index", "ScheduleActivity", new { area = "ProjectManagement" }, null)<b class="arrow"></b></li>
+        <li id="project-013" class="actionlinlk">@Html.ActionLink("Resource Calendar", "Index", "ResourceCalendar", new { area = "ProjectManagement" }, null)<b class="arrow"></b></li>
+
+    </ul>
+</li>
+@*}*@

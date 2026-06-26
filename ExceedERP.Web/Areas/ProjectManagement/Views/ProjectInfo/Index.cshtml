@@ -1,0 +1,513 @@
+﻿@model IEnumerable<ExceedERP.Core.Domain.ProjectManagement.ProjectInfo>
+
+@{
+    Html.RenderPartial("~/Views/Shared/_PMContextNav.cshtml", new ViewDataDictionary { { "ActiveSection", "" } });
+}
+
+<h4>
+    <i class="fa fa-folder-open"></i> Projects
+</h4>
+
+@(Html.Kendo().Grid<ExceedERP.Core.Domain.ProjectManagement.ProjectInfo>()
+        .Name("grid")
+        .Columns(columns =>
+        {
+            columns.Bound(c => c.ProjectName).Width(100);
+            columns.Bound(c => c.ProjectCode).Width(100);
+            columns.Bound(c => c.ProjectStartDate).Width(100).Format("{0:yyyy-MM-dd}");
+            columns.Bound(c => c.ProjectEndDate).Width(100).Format("{0:yyyy-MM-dd}");
+            columns.Bound(c => c.ProjectTypeLookupId).Title("Project Type").Width(100);
+            columns.Bound(c => c.Client).Width(90);
+            columns.Bound(c => c.ContractAmount).Width(100);
+            columns.Bound(c => c.ProgressPercent).Width(110)
+                .ClientTemplate("<div class='projectProgress'></div>")
+                .ClientFooterTemplate("Avg:\\#=average\\#%");
+            columns.Bound(c => c.ProjectStatus).Width(100);
+            columns.Bound(c => c.Priority).Width(80);
+            columns.Command(command => { command.Edit(); command.Destroy(); }).Width(200);
+        })
+        .ToolBar(toolbar =>
+        {
+            toolbar.Create();
+            toolbar.Excel();
+        })
+        .Events(ev => ev
+            .DetailExpand("detailExpand")
+            .DataBound("dataBound")
+            .Edit("onProjectEdit")
+        )
+        .Scrollable(s => s.Height(600))
+        .Sortable()
+        .Filterable()
+        .Editable(editable => editable
+            .Mode(GridEditMode.PopUp)
+            .Window(w => w.Width(700).Title("Project Information Form"))
+            .TemplateName("ProjectInformationTemplate")
+        )
+        .Pageable(pageable => pageable
+            .Refresh(true)
+            .PageSizes(true)
+            .ButtonCount(5)
+        )
+        .DataSource(dataSource => dataSource
+            .Ajax()
+            .Aggregates(aggregates => aggregates.Add(ag => ag.ProgressPercent).Average())
+            .Events(ev => ev
+                .Error("error_handler(\"grid\")")
+                .RequestStart("onRequestStart(\"grid\")")
+                .RequestEnd("onRequestEnd(\"grid\")")
+            )
+            .ServerOperation(false)
+            .Model(model => model.Id(p => p.ProjectInfoId))
+            .Read(read => read.Action("ProjectInfo_Read", "ProjectInfo").Data("sendForgery"))
+            .Create(create => create.Action("ProjectInfo_Create", "ProjectInfo").Data("sendForgery"))
+            .Update(update => update.Action("ProjectInfo_Update", "ProjectInfo").Data("sendForgery"))
+            .Destroy(destroy => destroy.Action("ProjectInfo_Destroy", "ProjectInfo").Data("sendForgery"))
+            .Sort(sort => sort.Add(m => m.ProjectInfoId).Descending())
+            .PageSize(10)
+        )
+        .ClientDetailTemplateId("detailTemplate"))
+
+<script>
+    var parentId;
+
+    function sendForgery() {
+        return kendo.antiForgeryTokens();
+    }
+
+    function onRiskManagementEdit(e) {
+        if (e.model.isNew()) {
+            var gridId = e.sender.element.attr("id");
+            var projectId = gridId.substring(gridId.lastIndexOf("_") + 1);
+            setTimeout(function () {
+                var dd = $("#ProjectInfoId").data("kendoDropDownList");
+                if (dd) {
+                    dd.value(projectId);
+                    dd.trigger("change");
+                }
+            }, 100);
+        }
+    }
+
+function onProjectEdit(e) {
+
+    if (e.model.isNew()) {
+
+
+        $.ajax({
+
+            url: '@Url.Action("GetDefaultParameters", "ProjectSetup")',
+
+            type: 'GET',
+
+
+            success: function (data) {
+
+
+                setTimeout(function () {
+
+
+                    var statusDD = $("#ProjectStatus")
+                        .data("kendoDropDownList");
+
+
+                    if (statusDD) {
+
+                        statusDD.value(data.defaultStatus);
+
+                        statusDD.trigger("change");
+
+                    }
+
+
+
+                    var priorityDD = $("#Priority")
+                        .data("kendoDropDownList");
+
+
+                    if (priorityDD) {
+
+                        priorityDD.value(data.defaultPriority);
+
+                        priorityDD.trigger("change");
+
+                    }
+
+
+                }, 300);
+
+
+            },
+
+
+            error: function () {
+
+                console.log("Could not load default parameters");
+
+            }
+
+
+        });
+
+
+    }
+
+}
+
+    function dataBound() {
+        this.expandRow(this.tbody.find("tr.k-master-row").first());
+        var grid = this;
+        grid.tbody.find("tr[role='row']").each(function () {
+            var model = grid.dataItem(this);
+            $(this).find(".projectProgress").kendoProgressBar({
+                value: model.ProgressPercent,
+                min: 0,
+                max: 100,
+                type: "percent"
+            });
+        });
+    }
+
+    function taskDataBound() {
+        var masterGrid = $("#task_assignment_" + parentId).data("kendoGrid");
+        if (masterGrid) {
+            masterGrid.dataSource.read();
+            masterGrid.refresh();
+        }
+    }
+
+    function taskAssignmentDataBound() {
+        var grid = this;
+        grid.tbody.find("tr[role='row']").each(function () {
+            var model = grid.dataItem(this);
+            $(this).find(".taskProgress").kendoProgressBar({
+                value: model.Percent,
+                min: 0,
+                max: 100,
+                type: "percent"
+            });
+        });
+    }
+
+    function riskAssignmentDataBound() {
+        var grid = this;
+        grid.tbody.find("tr[role='row']").each(function () {
+            var model = grid.dataItem(this);
+            $(this).find(".riskProgress").kendoProgressBar({
+                value: model.Percent,
+                min: 0,
+                max: 100,
+                type: "percent"
+            });
+        });
+    }
+
+    function detailExpand(e) {
+        var masterRow = e.masterRow;
+        var masterGrid = $("#grid").data("kendoGrid");
+        var masterDataItem = masterGrid.dataItem(masterRow);
+        parentId = masterDataItem.ProjectInfoId;
+    }
+
+    function error_handler(gridName) {
+        return function (e) {
+            if (e.errors) {
+                var message = "Errors:\n";
+                $.each(e.errors, function (key, value) {
+                    if (value.errors) {
+                        message += value.errors.join("\n");
+                    }
+                });
+                alert(message);
+            }
+        };
+    }
+
+    function onRequestStart(gridName) {
+        return function (e) {
+        };
+    }
+
+    function onRequestEnd(gridName) {
+        return function (e) {
+        };
+    }
+</script>
+
+<script id="detailTemplate" type="text/kendo-tmpl">
+    @(Html.Kendo().TabStrip()
+                .Name("tabStrip_#=ProjectInfoId#")
+                .SelectedIndex(0)
+                .Animation(animation => animation.Open(open => open.Fade(FadeDirection.In)))
+                .Items(items =>
+                {
+                    items.Add().Text("Detail").Content(
+                        @<text>
+                            @(Html.Kendo().PanelBar()
+                                        .Name("panelbar_#=ProjectInfoId#")
+                                        .ExpandMode(PanelBarExpandMode.Single)
+                                        .Items(panelbar =>
+                                        {
+                                                    panelbar.Add().Text("")
+                                                        .Expanded(true)
+                                                        .Content(
+                                                            "<div class='row'>" +
+                                                            "<div class='col-sm-10'>" +
+                                                            "<table id='tableStyle'>" +
+                                                            "<tr><td id='cellStyle'><label>Project Summary</label></td><td id='lblStyle'>#=ProjectSummary#</td></tr>" +
+                                                            "<tr><td id='cellStyle'><label>Project Location</label></td><td id='lblStyle'>#=ProjectLocation#</td></tr>" +
+                                                            "<tr><td id='cellStyle'><label>Priority</label></td><td id='lblStyle'>#=Priority#</td></tr>" +
+                                                            "<tr><td id='cellStyle'><label>Status</label></td><td id='lblStyle'>#=ProjectStatus#</td></tr>" +
+                                                            "</table>" +
+                                                            "</div>" +
+                                                            "</div>"
+                                                        );
+                                                }).ToClientTemplate())
+                        </text>);
+
+                            items.Add().Text("Tasks").Content(@<text>
+                                @(Html.Kendo().Grid<ExceedERP.Core.Domain.ProjectManagement.ProjectTask>()
+                                            .Name("tasks_#=ProjectInfoId#")
+                                            .Columns(columns =>
+                                            {
+                                                        columns.Bound(c => c.TaskName);
+                                                        columns.Bound(c => c.TaskCode);
+                                                        columns.Bound(c => c.TaskStartDate).EditorTemplateName("Date").Format("{0:yyyy-MM-dd}");
+                                                        columns.Bound(c => c.TaskEndDate).EditorTemplateName("Date").Format("{0:yyyy-MM-dd}");
+                                                        columns.Bound(c => c.EmployeeId);
+                                                        columns.Bound(c => c.TaskDescription);
+                                                        columns.Command(command => { command.Edit(); command.Destroy(); }).Width(200);
+                                                    })
+                                            .ToolBar(toolbar =>
+                                            {
+                                                        toolbar.Create();
+                                                        toolbar.Excel();
+                                                    })
+                                            .Events(ev => ev.DataBound("taskDataBound"))
+                                            .Scrollable(s => s.Height(600))
+                                            .Sortable()
+                                            .Filterable()
+                                            .Editable(editable => editable
+    .Mode(GridEditMode.PopUp)
+    .Window(w => w
+        .Width(700)
+        .Title("Task Information Form")
+    )
+    .TemplateName("ProjectTaskTemplate")
+)
+                                            .Pageable(pageable => pageable
+                                                .Refresh(true)
+                                                .PageSizes(true)
+                                                .ButtonCount(5))
+                                            .DataSource(dataSource => dataSource
+                                                .Ajax()
+                                                .Events(ev => ev
+                                                    .Error("error_handler(\"tasks_#=ProjectInfoId#\")")
+                                                    .RequestStart("onRequestStart(\"tasks_#=ProjectInfoId#\")")
+                                                    .RequestEnd("onRequestEnd(\"tasks_#=ProjectInfoId#\")"))
+                                                .ServerOperation(false)
+                                                .Model(model => model.Id(p => p.ProjectTaskId))
+                                                .Read(read => read.Action("ProjectTasks_Read", "ProjectTask", new { id = "#=ProjectInfoId#" }).Data("sendForgery"))
+                                                .Create(create => create.Action("ProjectTasks_Create", "ProjectTask", new { id = "#=ProjectInfoId#" }).Data("sendForgery"))
+                                                .Update(update => update.Action("ProjectTasks_Update", "ProjectTask").Data("sendForgery"))
+                                                .Destroy(destroy => destroy.Action("ProjectTasks_Destroy", "ProjectTask").Data("sendForgery"))
+                                                .Sort(sort => sort.Add(m => m.LastModified).Ascending())
+                                                .PageSize(10))
+                                            .ToClientTemplate())
+                            </text>);
+
+                                    items.Add().Text("Task Progress").Content(@<text>
+                                        @(Html.Kendo().Grid<ExceedERP.Core.Domain.ProjectManagement.TaskAssignment>()
+                                                    .Name("task_assignment_#=ProjectInfoId#")
+                                                    .Columns(columns =>
+                                                    {
+                                                                columns.ForeignKey(e => e.ProjectTaskId, (IEnumerable)ViewData["Tasks"], "ProjectTaskId", "TaskName").EditorTemplateName("TaskTemplate");
+                                                                columns.Bound(c => c.Percent).ClientTemplate("<div class='taskProgress'></div>").ClientFooterTemplate("Avg:\\#=average\\#%");
+                                                                columns.Bound(c => c.TaskStatus).EditorTemplateName("EnumMappingTemplate");
+                                                                columns.Command(command => { command.Edit(); command.Destroy(); }).Width(200);
+                                                            })
+                                                    .Events(ev => ev.DataBound("taskAssignmentDataBound"))
+                                                    .Scrollable(s => s.Height(600))
+                                                    .Sortable()
+                                                    .Filterable()
+                                                    .Editable(editable => editable.Mode(GridEditMode.InLine))
+                                                    .Pageable(pageable => pageable
+                                                        .Refresh(true)
+                                                        .PageSizes(true)
+                                                        .ButtonCount(5))
+                                                    .DataSource(dataSource => dataSource
+                                                        .Ajax()
+                                                        .Aggregates(aggregates => aggregates.Add(ag => ag.Percent).Average())
+                                                        .Events(ev => ev
+                                                            .Error("error_handler(\"task_assignment_#=ProjectInfoId#\")")
+                                                            .RequestStart("onRequestStart(\"task_assignment_#=ProjectInfoId#\")")
+                                                            .RequestEnd("onRequestEnd(\"task_assignment_#=ProjectInfoId#\")"))
+                                                        .ServerOperation(false)
+                                                        .Model(model =>
+                                                        {
+                                                                    model.Id(p => p.TaskAssignmentId);
+                                                                    model.Field(p => p.ProjectTaskId).Editable(false);
+                                                                })
+                                                        .Read(read => read.Action("TaskAssignments_Read", "TaskAssignment", new { id = "#=ProjectInfoId#" }).Data("sendForgery"))
+                                                        .Create(create => create.Action("TaskAssignments_Create", "TaskAssignment", new { id = "#=ProjectInfoId#" }).Data("sendForgery"))
+                                                        .Update(update => update.Action("TaskAssignments_Update", "TaskAssignment").Data("sendForgery"))
+                                                        .Destroy(destroy => destroy.Action("TaskAssignments_Destroy", "TaskAssignment").Data("sendForgery"))
+                                                        .Sort(sort => sort.Add(m => m.LastModified).Descending())
+                                                        .PageSize(10))
+                                                    .ToClientTemplate())
+                                    </text>);
+
+                                            items.Add().Text("Risk Management").Content(@<text>
+                                                @(Html.Kendo().Grid<ExceedERP.Core.Domain.ProjectManagement.RiskManagement>()
+                                                            .Name("risk_management_grid_#=ProjectInfoId#")
+                                                            .Columns(columns =>
+                                                            {
+                                                                        columns.Bound(c => c.Risk);
+                                                                        columns.Bound(c => c.MitigationPlan);
+                                                                        columns.Bound(c => c.ContigencyPlan);
+                                                                        columns.Bound(c => c.EmployeeId);
+                                                                        columns.Bound(c => c.RiskStatus);
+                                                                        columns.Bound(c => c.RiskSummary);
+                                                                        columns.Command(command => { command.Edit(); command.Destroy(); }).Width(200);
+                                                                    })
+                                                            .ToolBar(toolbar =>
+                                                            {
+                                                                        toolbar.Create();
+                                                                        toolbar.Excel();
+                                                                    })
+                                                            .Events(ev => ev
+                                                                .DetailExpand("detailExpand")
+                                                                .DataBound("dataBound")
+                                                                .Edit("onRiskManagementEdit")
+                                                            )
+                                                            .Scrollable(s => s.Height(600))
+                                                            .Sortable()
+                                                            .Filterable()
+                                                            .Editable(editable => editable
+                                                                .Mode(GridEditMode.PopUp)
+                                                                .Window(w => w.Width(700).Title("Risk Management Form"))
+                                                                .TemplateName("RiskManagementTemplate"))
+                                                            .Pageable(pageable => pageable
+                                                                .Refresh(true)
+                                                                .PageSizes(true)
+                                                                .ButtonCount(5))
+                                                            .DataSource(dataSource => dataSource
+                                                                .Ajax()
+                                                                .Events(ev => ev
+                                                                    .Error("error_handler(\"risk_management_grid_#=ProjectInfoId#\")")
+                                                                    .RequestStart("onRequestStart(\"risk_management_grid_#=ProjectInfoId#\")")
+                                                                    .RequestEnd("onRequestEnd(\"risk_management_grid_#=ProjectInfoId#\")"))
+                                                                .ServerOperation(false)
+                                                                .Model(model => model.Id(p => p.RiskManagementId))
+                                                                .Read(read => read.Action("RiskManagement_Read", "RiskManagement", new { id = "#=ProjectInfoId#" }).Data("sendForgery"))
+                                                                .Create(create => create.Action("RiskManagement_Create", "RiskManagement", new { id = "#=ProjectInfoId#" }).Data("sendForgery"))
+                                                                .Update(update => update.Action("RiskManagement_Update", "RiskManagement").Data("sendForgery"))
+                                                                .Destroy(destroy => destroy.Action("RiskManagement_Destroy", "RiskManagement").Data("sendForgery"))
+                                                                .Sort(sort => sort.Add(m => m.LastModified).Descending())
+                                                                .PageSize(10))
+                                                            .ToClientTemplate())
+                                            </text>);
+
+                                                    items.Add().Text("Risk Progress").Content(@<text>
+                                                        @(Html.Kendo().Grid<ExceedERP.Core.Domain.ProjectManagement.RiskAssignment>()
+                                                                    .Name("risk_assignment_#=ProjectInfoId#")
+                                                                    .Columns(columns =>
+                                                                    {
+                                                                                columns.ForeignKey(e => e.RiskManagementId, (IEnumerable)ViewData["Risks"], "RiskManagementId", "Risk");
+                                                                                columns.Bound(c => c.Percent).ClientTemplate("<div class='riskProgress'></div>").ClientFooterTemplate("Avg:\\#=average\\#%");
+                                                                                columns.Bound(c => c.RiskStatus).EditorTemplateName("RiskEnumMappingTemplate");
+                                                                                columns.Command(command => { command.Edit(); command.Destroy(); }).Width(200);
+                                                                            })
+                                                                    .Events(ev => ev.DataBound("riskAssignmentDataBound"))
+                                                                    .Scrollable(s => s.Height(600))
+                                                                    .Sortable()
+                                                                    .Filterable()
+                                                                    .Editable(editable => editable.Mode(GridEditMode.InLine))
+                                                                    .Pageable(pageable => pageable
+                                                                        .Refresh(true)
+                                                                        .PageSizes(true)
+                                                                        .ButtonCount(5))
+                                                                    .DataSource(dataSource => dataSource
+                                                                        .Ajax()
+                                                                        .Aggregates(aggregates => aggregates.Add(ag => ag.Percent).Average())
+                                                                        .Events(ev => ev
+                                                                            .Error("error_handler(\"risk_assignment_#=ProjectInfoId#\")")
+                                                                            .RequestStart("onRequestStart(\"risk_assignment_#=ProjectInfoId#\")")
+                                                                            .RequestEnd("onRequestEnd(\"risk_assignment_#=ProjectInfoId#\")"))
+                                                                        .ServerOperation(false)
+                                                                        .Model(model =>
+                                                                        {
+                                                                                    model.Id(p => p.RiskAssignmentId);
+                                                                                    model.Field(p => p.RiskManagementId).Editable(false);
+                                                                                })
+                                                                        .Read(read => read.Action("RiskAssignments_Read", "RiskAssignment", new { id = "#=ProjectInfoId#" }).Data("sendForgery"))
+                                                                        .Create(create => create.Action("RiskAssignments_Create", "RiskAssignment", new { id = "#=ProjectInfoId#" }).Data("sendForgery"))
+                                                                        .Update(update => update.Action("RiskAssignments_Update", "RiskAssignment").Data("sendForgery"))
+                                                                        .Destroy(destroy => destroy.Action("RiskAssignments_Destroy", "RiskAssignment").Data("sendForgery"))
+                                                                        .Sort(sort => sort.Add(m => m.LastModified).Descending())
+                                                                        .PageSize(10))
+                                                                    .ToClientTemplate())
+                                                    </text>);
+                                                        })
+                                                        .ToClientTemplate())
+</script>
+
+<style type="text/css">
+    div.k-edit-form-container {
+        width: auto;
+    }
+
+    .row {
+        margin-bottom: 5px;
+    }
+
+    .k-textbox,
+    .k-numerictextbox,
+    .k-dropdown,
+    .k-dropdowntree,
+    .k-datepicker,
+    .k-upload {
+        width: 90%;
+    }
+
+        .k-picker-wrap .k-input,
+        .k-dropdown .k-dropdown-wrap,
+        .k-dropdowntree .k-dropdown-wrap,
+        .k-numerictextbox .k-input {
+            height: 2.70em;
+        }
+
+    input.k-textbox {
+        height: 2.80em;
+    }
+
+    .k-editor .k-content {
+        height: 70px;
+    }
+
+    .taskProgress,
+    .riskProgress {
+        width: 265px;
+        display: block;
+    }
+
+    .projectProgress {
+        width: 95px;
+        display: block;
+    }
+
+    #tableStyle {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    #cellStyle {
+        width: 30%;
+        padding: 8px;
+        font-weight: bold;
+    }
+
+    #lblStyle {
+        padding: 8px;
+    }
+</style>

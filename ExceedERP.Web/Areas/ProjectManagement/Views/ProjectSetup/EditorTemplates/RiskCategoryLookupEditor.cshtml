@@ -1,0 +1,74 @@
+﻿@model ExceedERP.Core.Domain.ProjectManagement.Setup.RiskCategoryLookup
+@using ExceedERP.Helpers.Common
+
+<div style="padding: 15px 10px;">
+    @Html.HiddenFor(model => model.RiskCategoryLookupId)
+    @Html.HiddenFor(model => model.DateCreated)
+    @Html.HiddenFor(model => model.LastModified)
+    @Html.HiddenFor(model => model.CreatedBy)
+    @Html.HiddenFor(model => model.ModifiedBy)
+
+    <div style="display: flex; gap: 15px; margin-bottom: 12px;">
+        <div style="flex: 1;">
+            <div class="form-group">
+                <label style="font-weight: 600; font-size: 13px; display: block; margin-bottom: 4px;">Category Code</label>
+                @(Html.Kendo().TextBoxFor(model => model.CategoryCode).HtmlAttributes(new { style = "width: 100%;", required = "required" }))
+            </div>
+        </div>
+        <div style="flex: 1;">
+            <div class="form-group">
+                <label style="font-weight: 600; font-size: 13px; display: block; margin-bottom: 4px;">Active</label>
+                @(Html.Kendo().CheckBoxFor(model => model.IsActive).HtmlAttributes(new { style = "margin-top: 5px;" }))
+            </div>
+        </div>
+    </div>
+
+    <div class="form-group" style="margin-bottom: 12px;">
+        <label style="font-weight: 600; font-size: 13px; display: block; margin-bottom: 4px;">Description</label>
+        @(Html.Kendo().TextBoxFor(model => model.Description).HtmlAttributes(new { style = "width: 100%;", required = "required" }))
+    </div>
+
+    <div style="display: flex; gap: 15px; margin-bottom: 12px;">
+        <div style="flex: 1;">
+            <div class="form-group">
+                <label style="font-weight: 600; font-size: 13px; display: block; margin-bottom: 4px;">Default Probability</label>
+                @(Html.Kendo().DropDownListFor(model => model.DefaultProbability)
+                            .OptionLabel("Select Probability")
+                            .DataTextField("Text")
+                            .DataValueField("Value")
+                            .BindTo(EnumExtension.EnumToSelectList(typeof(ExceedERP.Core.Domain.ProjectManagement.RiskLevel)))
+                            .HtmlAttributes(new { style = "width: 100%;" })
+                )
+            </div>
+        </div>
+        <div style="flex: 1;">
+            <div class="form-group">
+                <label style="font-weight: 600; font-size: 13px; display: block; margin-bottom: 4px;">Default Impact</label>
+                @(Html.Kendo().DropDownListFor(model => model.DefaultImpact)
+                            .OptionLabel("Select Impact")
+                            .DataTextField("Text")
+                            .DataValueField("Value")
+                            .BindTo(EnumExtension.EnumToSelectList(typeof(ExceedERP.Core.Domain.ProjectManagement.RiskLevel)))
+                            .HtmlAttributes(new { style = "width: 100%;" })
+                )
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .k-widget {
+        width: 100% !important;
+    }
+
+    .k-textbox, .k-dropdown, .k-numerictextbox {
+        width: 100% !important;
+    }
+
+    input.k-input {
+        height: 34px;
+        padding: 6px 12px;
+        box-sizing: border-box;
+        width: 100% !important;
+    }
+</style>
