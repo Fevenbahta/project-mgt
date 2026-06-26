@@ -56,7 +56,7 @@
             </ul>
         </li>
 
-        <!-- Scheduling: ScheduleActivity → ResourceCalendar → MonthlyPlan (sequential) -->
+        <!-- Scheduling: ScheduleActivity → ResourceCalendar (sequential) -->
         <li class="submenu-section">
             <a href="#" class="dropdown-toggle">
                 <i class="fa fa-calendar"></i> Schedule &amp; Plans
@@ -65,7 +65,6 @@
             <ul class="submenu">
                 <li id="project-012">@Html.ActionLink("Schedule Activities", "Index", "ScheduleActivity", new { area = "ProjectManagement" }, null)</li>
                 <li id="project-013">@Html.ActionLink("Resource Calendar", "Index", "ResourceCalendar", new { area = "ProjectManagement" }, null)</li>
-                <li id="project-014">@Html.ActionLink("Monthly Plans", "Index", "MonthlyPlan", new { area = "ProjectManagement" }, null)</li>
             </ul>
         </li>
 
@@ -78,6 +77,7 @@
             <ul class="submenu">
                 <li id="project-006">@Html.ActionLink("Risk Management", "Index", "RiskManagement", new { area = "ProjectManagement" }, null)</li>
                 <li id="project-015">@Html.ActionLink("Issue Log", "Index", "IssueLog", new { area = "ProjectManagement" }, null)</li>
+                <li id="project-019">@Html.ActionLink("WBS Execution", "Index", "WbsExecution", new { area = "ProjectManagement" }, null)</li>
                 <li id="project-016">@Html.ActionLink("Measurement Book", "Index", "MeasurementBook", new { area = "ProjectManagement" }, null)</li>
                 <li id="project-021">@Html.ActionLink("Resource Requests", "Index", "ResourceRequest", new { area = "ProjectManagement" }, null)</li>
             </ul>

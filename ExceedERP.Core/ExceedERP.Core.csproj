@@ -118,7 +118,7 @@
     <Compile Include="Domain\GobalEnums.cs" />
     <Compile Include="Domain\Global\GlobalEnums.cs" />
     <Compile Include="Domain\Global\GlobalOperationLog.cs" />
-    <Compile Include="Domain\ProjectManagement\MonthlyPlan.cs" />
+    <Compile Include="Domain\ProjectManagement\ProjectExecution.cs" />
     <Compile Include="Domain\ProjectManagement\PaymentCertificate.cs" />
     <Compile Include="Domain\ProjectManagement\ProjectAgreement.cs" />
     <Compile Include="Domain\ProjectManagement\ProjectBillingManagement.cs" />

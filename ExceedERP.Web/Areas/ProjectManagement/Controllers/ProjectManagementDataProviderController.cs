@@ -198,27 +198,47 @@ namespace ExceedERP.Web.Areas.ProjectManagement.Controllers
         }
 
         /// <summary>
-        /// Returns a single MeasurementBook's WbsElementId — called by the PC editor
-        /// after the user picks an MB so the WBS field can be auto-filled.
+        /// Returns the planned (target) figures for a WBS element — used by the
+        /// WBS Execution editor to show target quantity / unit / rate while the user
+        /// enters the completed quantity, and to auto-fill the unit and rate.
         /// </summary>
-        /// <summary>
-        /// Returns MonthlyPlan lines for a given project — used in ActualWork and
-        /// ProgressUpdate editors so the user picks the plan line being executed.
-        /// </summary>
-        public JsonResult GetMonthlyPlansByProject(int projectInfoId)
+        public JsonResult GetWbsExecutionContext(int wbsElementId)
         {
-            var items = db.MonthlyPlans
-                .Where(m => m.ProjectInfoId == projectInfoId)
-                .OrderBy(m => m.PlanYear).ThenBy(m => m.PlanMonth)
-                .Select(m => new
-                {
-                    m.MonthlyPlanId,
-                    m.WbsElementId,
-                    Display = m.PlanYear.ToString() + "-" +
-                              (m.PlanMonth < 10 ? "0" : "") + m.PlanMonth.ToString() +
-                              (m.WbsElement != null ? " | " + m.WbsElement.WbsCode + " " + m.WbsElement.WbsName : "")
-                });
-            return Json(items, JsonRequestBehavior.AllowGet);
+            var estimates = db.WbsEstimates
+                .Where(e => e.WbsElementId == wbsElementId)
+                .ToList();
+
+            var element = db.WbsElements
+                .Where(w => w.WbsElementId == wbsElementId)
+                .Select(w => new { w.WbsCode, w.WbsName, w.Unit })
+                .FirstOrDefault();
+
+            var targetQty = estimates.Select(e => (decimal?)e.Quantity).Sum() ?? 0m;
+            var rate = estimates.OrderByDescending(e => e.WbsEstimateId)
+                                .Select(e => (decimal?)e.Rate).FirstOrDefault() ?? 0m;
+            var unit = estimates.Select(e => e.Unit).FirstOrDefault()
+                       ?? (element != null ? element.Unit : null);
+
+            var completedQty = db.WbsProgressEntries
+                .Where(p => p.WbsElementId == wbsElementId)
+                .Select(p => (decimal?)p.CompletedQuantity).Sum() ?? 0m;
+
+            var pct = targetQty > 0m ? completedQty / targetQty * 100m : 0m;
+            if (pct > 100m) pct = 100m;
+            if (pct < 0m) pct = 0m;
+
+            return Json(new
+            {
+                wbsElementId = wbsElementId,
+                wbsCode = element != null ? element.WbsCode : "",
+                wbsName = element != null ? element.WbsName : "",
+                unit = unit,
+                rate = rate,
+                targetQuantity = targetQty,
+                completedQuantity = completedQty,
+                remainingQuantity = targetQty - completedQty < 0m ? 0m : targetQty - completedQty,
+                percentComplete = decimal.Round(pct, 2)
+            }, JsonRequestBehavior.AllowGet);
         }
 
         public JsonResult GetMbDetail(int measurementBookId)
